@@ -1,0 +1,163 @@
+{
+  "engine": "Interseção volumétrica CPU de quatro máscaras manuais; não executou Modelado",
+  "seconds": {
+    "visual_hull_and_renders": 4.22,
+    "separate": 3.56,
+    "add_prop": 3.24,
+    "local_scale_material": 3.47
+  },
+  "height_before": 0.23250631988048553,
+  "height_after": 0.2557569444179535,
+  "ratio": 1.0999999679553631,
+  "locked_body": "77e7aca55473413eac189eb3e0144edd",
+  "locked_geometry_sha256": "43befcf2ee041aa68d31463079e14e29c6dbf9d10b1b2d710cc635310e6e4bb1",
+  "locked_metadata_equal": true,
+  "prop": "Adereço paramétrico colocado sobre ponto da superfície; encaixe artístico requer revisão",
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "Material_0",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8999999761581421
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Canela · recorte de ensaio_PBR",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.7083757519721985,
+          0.5840784311294556,
+          0.43415364623069763,
+          1
+        ],
+        "metallicFactor": 0.6499999761581421,
+        "roughnessFactor": 0.3199999928474426
+      }
+    }
+  ],
+  "parts_after": [
+    {
+      "geometry_sha256": "43befcf2ee041aa68d31463079e14e29c6dbf9d10b1b2d710cc635310e6e4bb1",
+      "id": "77e7aca55473413eac189eb3e0144edd",
+      "name": "Mesh_0",
+      "vertices": 40291,
+      "faces": 80889,
+      "degenerate": 0,
+      "bounds": [
+        [
+          -0.1876833736896515,
+          -0.2439754605293274,
+          -0.4252015948295593
+        ],
+        [
+          0.30643710494041443,
+          0.1864754557609558,
+          0.4242047369480133
+        ]
+      ],
+      "materials": [
+        "Material_0"
+      ]
+    },
+    {
+      "geometry_sha256": "a25907ca55d3a0e0a329953dd834826f14cbcc474bbb50efcc27b9123559a6a5",
+      "id": "b56c6ab36fdb4644afe5bb82c3a1a796",
+      "name": "Canela · recorte de ensaio",
+      "vertices": 2184,
+      "faces": 3999,
+      "degenerate": 0,
+      "bounds": [
+        [
+          -0.1804046630859375,
+          -0.1751919984817505,
+          -0.3938049376010895
+        ],
+        [
+          0.06250116229057312,
+          0.14298014342784882,
+          -0.138047993183136
+        ]
+      ],
+      "materials": [
+        "Canela · recorte de ensaio_PBR"
+      ]
+    },
+    {
+      "geometry_sha256": "88a87062d36be3f07f913254e0696cd9c27416302855798bda215c65e8a958d3",
+      "id": "101196b1259d465d8082cc6ff8fa1042",
+      "name": "Lança · adereço",
+      "vertices": 56,
+      "faces": 108,
+      "degenerate": 0,
+      "bounds": [
+        [
+          -0.2341497540473938,
+          -0.13189110159873962,
+          -0.3320826292037964
+        ],
+        [
+          -0.05188538134098053,
+          -0.025472983717918396,
+          0.3647489547729492
+        ]
+      ],
+      "materials": []
+    }
+  ],
+  "metrics_before": {
+    "0": {
+      "iou": 0.8728545501685248,
+      "contour_error": 0.16821684825936756,
+      "span_error": 0.03125,
+      "rgb_error": 0.2629355890953383
+    },
+    "45": {
+      "iou": 0.8956236622797031,
+      "contour_error": 0.1663157894736842,
+      "span_error": 0.0296875,
+      "rgb_error": 0.2530090716308896
+    },
+    "90": {
+      "iou": 0.8672334859385219,
+      "contour_error": 0.19224555735056548,
+      "span_error": 0.028125,
+      "rgb_error": 0.24089542394040664
+    },
+    "180": {
+      "iou": 0.8006033751296314,
+      "contour_error": 0.39477342229635803,
+      "span_error": 0.01875,
+      "rgb_error": 0.2614494533878868
+    }
+  },
+  "metrics_after": {
+    "0": {
+      "iou": 0.8691530691530691,
+      "contour_error": 0.16950053134962806,
+      "span_error": 0.03125,
+      "rgb_error": 0.2709598482697209
+    },
+    "45": {
+      "iou": 0.893679992714689,
+      "contour_error": 0.1663157894736842,
+      "span_error": 0.0296875,
+      "rgb_error": 0.26119321422969755
+    },
+    "90": {
+      "iou": 0.8648311873256986,
+      "contour_error": 0.19929169349645848,
+      "span_error": 0.028125,
+      "rgb_error": 0.2516566329218937
+    },
+    "180": {
+      "iou": 0.7988782051282052,
+      "contour_error": 0.39438576987215124,
+      "span_error": 0.01875,
+      "rgb_error": 0.26990274938618236
+    }
+  },
+  "sha256_export": "73c8650e1c931df0d9b54a2f5acdb243aa89dfc5d112d112554a6a7e32d611a2",
+  "undo_redo": true
+}

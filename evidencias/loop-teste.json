@@ -1,0 +1,37 @@
+{
+  "critic": "CONTROLADO SOMENTE EM TESTE; Ollama n\u00e3o executado",
+  "attempts": [
+    {
+      "id": "67092e6776f745208676cf2e2962a32a",
+      "base": "bb158ca44c1048a59a0ae8766df869b8",
+      "before": 65.48285210951671,
+      "after": 88.40728020260964,
+      "accepted": true,
+      "actions": [
+        {
+          "op": "scale_region",
+          "part_id": "cea77e7666ca4a03bb1d697fab7abf11",
+          "axis": "z",
+          "factor": 1.25,
+          "pivot": "center"
+        }
+      ]
+    },
+    {
+      "id": "b4d20e5d7da04cb8944d3f82a42ddab7",
+      "base": "67092e6776f745208676cf2e2962a32a",
+      "before": 88.40728020260964,
+      "after": 68.2388096734341,
+      "accepted": false,
+      "actions": [
+        {
+          "op": "scale_region",
+          "part_id": "cea77e7666ca4a03bb1d697fab7abf11",
+          "axis": "z",
+          "factor": 1.4,
+          "pivot": "center"
+        }
+      ]
+    }
+  ]
+}

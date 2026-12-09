@@ -1,0 +1,36 @@
+Command line defined: "OUT=/workspace/scratch/c0529e831190/dist/portable"
+Processing script file: "/workspace/scratch/c0529e831190/Forja3D/build/launcher.nsi" (UTF8)
+
+Processed 1 file, writing output (x86-unicode):
+
+Output: "/workspace/scratch/c0529e831190/dist/portable/FORJA 3D.exe"
+Install: 0 pages (0 bytes), 1 section (1 required) (4120 bytes), 5 instructions (140 bytes), 18 strings (610 bytes), 1 language table (158 bytes).
+
+Using zlib compression.
+
+EXE header size:              157696 / 101888 bytes
+Install code:                    486 / 3308 bytes
+Install data:                      0 / 0 bytes
+CRC (0x412D5840):                  4 / 4 bytes
+
+Total size:                   158186 / 105200 bytes (150.3%)
+Command line defined: "OUT=/workspace/scratch/c0529e831190/dist"
+Command line defined: "PAYLOAD=/workspace/scratch/c0529e831190/dist/portable"
+Processing script file: "/workspace/scratch/c0529e831190/Forja3D/build/setup.nsi" (UTF8)
+
+Processed 1 file, writing output (x86-unicode):
+
+Output: "/workspace/scratch/c0529e831190/dist/FORJA_3D_0.5_Setup_x64.exe"
+Install: 3 pages (192 bytes), 1 section (1 required) (4120 bytes), 1910 instructions (53480 bytes), 1372 strings (57276 bytes), 1 language table (274 bytes).
+Uninstall: 2 pages (192 bytes), 1 section (4120 bytes), 1614 instructions (45192 bytes), 1653 strings (188024 bytes), 1 language table (250 bytes).
+Datablock optimizer saved 5904 bytes (~0.0%).
+
+Using zlib compression.
+
+EXE header size:              158720 / 101888 bytes
+Install code:                  20952 / 113758 bytes
+Install data:               37322994 / 98421868 bytes
+Uninstall code+data:           76945 / 77209 bytes
+CRC (0x8C8271F8):                  4 / 4 bytes
+
+Total size:                 37579615 / 98714727 bytes (38.0%)

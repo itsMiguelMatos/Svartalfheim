@@ -1,0 +1,15 @@
+{
+  "python.zip": "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3",
+  "bottle-0.13.3-py2.py3-none-any.whl": "551709073d750d2e88ade05915f0d5dbbbcb8e1d82573fbe85a0635eb842ab07",
+  "cffi-1.17.1-cp312-cp312-win_amd64.whl": "51392eae71afec0d0c8fb1a53b204dbb3bcabcb3c9b807eedf3e1e6ccf2de903",
+  "clr_loader-0.2.7.post0-py3-none-any.whl": "e0b9fcc107d48347a4311a28ffe3ae78c4968edb216ffb6564cb03f7ace0bb47",
+  "grpcio-1.71.0-cp312-cp312-win_amd64.whl": "652350609332de6dac4ece254e5d7e1ff834e203d6afb769601f286886f6f3a8",
+  "numpy-2.2.6-cp312-cp312-win_amd64.whl": "c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84a40b2",
+  "pillow-11.3.0-cp312-cp312-win_amd64.whl": "a6444696fce635783440b7f7a9fc24b3ad10a9ea3f0ab66c5905be1c19ccf17d",
+  "protobuf-5.29.6-cp310-abi3-win_amd64.whl": "7e6ad413275be172f67fdee0f43484b6de5a904cc1c3ea9804cb6fe2ff366eda",
+  "psutil-7.0.0-cp37-abi3-win_amd64.whl": "4cf3d4eb1aa9b348dec30105c55cd9b7d4629285735a102beb4441e38db90553",
+  "pycparser-2.22-py3-none-any.whl": "c3702b6d3dd8c7abc1afa565d7e63d53a1d0bd86cdc24edd75470f4de499cfcc",
+  "pythonnet-3.0.5-py3-none-any.whl": "f6702d694d5d5b163c9f3f5cc34e0bed8d6857150237fae411fefb883a656d20",
+  "pywebview-5.4-py3-none-any.whl": "0559c47db543556498dd38604a2a0479896c320f86c9b23499b8e580b58b699d",
+  "typing_extensions-4.13.2-py3-none-any.whl": "a439e7c04b49fec3e5d3e2beaa21755cadbbdc391694e28ccdd36ca4a1408f8c"
+}
