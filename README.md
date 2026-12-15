@@ -1,6 +1,7 @@
 <!-- FORJA_COVER_BEGIN -->
 <div align="center">
-<img src="reference/referencia-svartalfheim.webp" alt="Svartalfheim — identidade visual" width="720">
+<img src="docs/media/forja-cover.webp" alt="FORJA 3D / Svartalfheim — capa oficial" width="100%">
+<sub>Arte de apresentação. A contagem ilustrativa da capa não é a medição da revisão R1 descrita abaixo.</sub>
 </div>
 <!-- FORJA_COVER_END -->
 
@@ -27,7 +28,11 @@ Hoje o FORJA já consegue transformar uma referência em um GLB que posso editar
 ## Atos / uma imagem
 
 <!-- FORJA_CASE_BEGIN -->
-<p><em>Atos: a referência de entrada é uma única vista frontal. A demonstração fotográfica do caso será anexada a esta seção.</em></p>
+<table>
+<tr><th width="30%">Entrada: frente</th><th width="40%">Reconstrução real</th><th width="30%">Costas inferidas</th></tr>
+<tr><td><img src="docs/media/atos-input.webp" alt="Recorte da referência frontal de Atos" width="100%"></td><td><img src="docs/media/atos-front.webp" alt="Malha real de Atos sem textura" width="100%"></td><td><img src="docs/media/atos-back.webp" alt="Vista posterior da mesma reconstrução" width="100%"></td></tr>
+<tr><td><sub>Recorte frontal fornecido pelo autor; a única vista importada está registrada na captura da bancada abaixo.</sub></td><td><sub>GLB gerado, antes do acabamento.</sub></td><td><sub>Geometria estimada sem referência posterior.</sub></td></tr>
+</table>
 <!-- FORJA_CASE_END -->
 
 <table>
@@ -41,6 +46,8 @@ Enquanto a reconstrução rodava, fui organizar pastas e trabalhar nos meus proj
 A mão ainda precisava de correção, o peitoral tinha regiões amassadas e as placas não apresentavam todo o detalhamento que eu queria. Mas eu já podia concentrar o esforço nessas partes, em vez de começar pelo corpo, silhueta e volumes principais. Foi aí que percebi a utilidade real do projeto.
 
 <!-- FORJA_WORKBENCH_BEGIN -->
+<p align="center"><img src="docs/media/workbench.webp" alt="Captura real da bancada: somente Frente preenchida, R1 Hunyuan Mini / Equilibrado, 434.578 triângulos e 0 texturas" width="100%"></p>
+<sub>Captura histórica da revisão R1. As demais referências estão vazias; o menu de motores foi fotografado depois da geração. A etiqueta da revisão registra Equilibrado.</sub>
 <!-- FORJA_WORKBENCH_END -->
 
 ### A máquina que usei
@@ -52,6 +59,11 @@ A mão ainda precisava de correção, o peitoral tinha regiões amassadas e as p
 </table>
 
 <!-- FORJA_RESOURCES_BEGIN -->
+<table>
+<tr><th width="45%">Memória física · registro de desenvolvimento</th><th>Paginação do Windows · capacidade alocada</th></tr>
+<tr><td><img src="docs/media/ram-snapshot.webp" alt="19,91 GiB RAM total, 6,18 GiB disponíveis, 68,9% em uso" width="100%"></td><td><img src="docs/media/pagefile-snapshot.webp" alt="Pagefile C: 2560 MB, D: 16384 MB" width="100%"></td></tr>
+</table>
+<sub>Capturas de diagnóstico recortadas para preservar apenas os dados relevantes. Não são medições contínuas de utilização durante a inferência.</sub>
 <!-- FORJA_RESOURCES_END -->
 
 A paginação foi configurada no Windows durante o desenvolvimento; o FORJA não acrescentou memória física à máquina. As leituras de RAM, CPU e disco mostradas neste estudo são instantes isolados, não um gráfico de utilização ao longo das 1h58. O tempo é meu relato da experiência, não uma promessa para outros computadores.
@@ -74,6 +86,11 @@ Crie um projeto, importe a imagem frontal, selecione o motor e o perfil, e cliqu
 ### Acabamento no Blender
 
 <!-- FORJA_BLENDER_BEGIN -->
+<table>
+<tr><td width="55%"><img src="docs/media/blender-workshop.webp" alt="Atos no Blender com painel FORJA" width="100%"></td><td><strong>Continuação do trabalho.</strong><br>Malha de reconstrução aberta no Blender. O foco passa para a topologia, placas, detalhes e articulações.</td></tr>
+<tr><td><img src="docs/media/blender-detail.webp" alt="Detalhe real da malha de Atos" width="100%"></td><td><strong>Inspeção de perto.</strong><br>As mãos e a armadura ainda precisam de refinamento; a captura não simula acabamento.</td></tr>
+<tr><td><img src="docs/media/decoding-log.webp" alt="Registro de progresso da decodificação volumétrica" width="65%"></td><td><strong>Trabalho em execução.</strong><br>Log de consultas durante o volume decoding. A estimativa exibida não é medição do tempo total.</td></tr>
+</table>
 <!-- FORJA_BLENDER_END -->
 
 Para abrir a oficina, configure o executável do Blender em Motores e selecione uma revisão. Também é possível importar o GLB diretamente no Blender. A malha gerada é a matéria-prima para o acabamento, não uma afirmação de que já exista topologia de produção, rig aprovado ou um modelo pronto para impressão.
@@ -83,6 +100,8 @@ Para abrir a oficina, configure o executável do Blender em Motores e selecione 
 A interface permite carregar de forma independente a frente, as costas, o lado esquerdo e o direito do mesmo objeto. Não é necessário preencher todas as posições.
 
 <!-- FORJA_VIEWS_BEGIN -->
+<p align="center"><img src="docs/media/atos-turnaround.webp" alt="Estudo conceitual do Atos em diferentes ângulos" width="100%"></p>
+<sub>Material conceitual em múltiplos ângulos, não um teste de reconstrução MV. No caso acima apenas uma vista foi enviada.</sub>
 <!-- FORJA_VIEWS_END -->
 
 O Mini trabalha apenas com a frente. O Hunyuan MV recebe de duas a quatro imagens, incluindo a frontal. As referências chegam ao modelo em um manifesto com as chaves `front`, `back`, `left` e `right`. Assim, o multivista pode usar informação que não existe em uma única fotografia, em vez de depender exclusivamente da inferência de volumes ocultos.
