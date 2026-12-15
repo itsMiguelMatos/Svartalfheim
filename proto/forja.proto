@@ -1,0 +1,8 @@
+syntax = "proto3";
+package forja;
+import "google/protobuf/wrappers.proto";
+// Payloads are JSON validated by the server; transport is actual protobuf + gRPC.
+service Studio {
+  rpc Call(google.protobuf.StringValue) returns (google.protobuf.StringValue);
+  rpc Watch(google.protobuf.StringValue) returns (stream google.protobuf.StringValue);
+}

@@ -1,0 +1,3 @@
+# Arquitetura
+
+Desktop PyWebView/WebView2 → bridge Python → RPC gRPC autenticado no loopback → Service → SQLite e subprocessos em ambientes separados. `backend/engines.py` define os comandos; `backend/hunyuan_run.py` chama a API oficial da Tencent. A geração não depende de Blender nem Ollama. O arquivo de referência frontal (e referências independentes para MV) entra no motor, que grava GLB. O serviço valida e copia o arquivo para a revisão persistida. A viewport carrega a revisão; exportação GLB original copia bytes. O agente local e Blender são auxiliares opcionais. O cancelamento mata a árvore do subprocesso; não salva latentes intermediários. A memória disponível é monitorada durante a execução e a etapa é interrompida abaixo da reserva de 2,5 GiB.

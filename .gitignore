@@ -1,10 +1,44 @@
+﻿
+# FORJA - Ambiente local
+runtime/
+cache/
+projects/
+patch_backups/
+_pacote_v04/
+dist/
+blobs/
+.cache/
+
+# Python
 __pycache__/
-*.py[cod]
+*.pyc
 .venv/
 venv/
-dist/
-build-cache/
-workspace/
-projetos/
+node_modules/
+
+# Modelos de IA
+*.safetensors
+*.ckpt
+*.pth
+*.pt
+*.onnx
+*.gguf
+*.bin
+
+# Dados locais
+*.sqlite*
+*.bak
 *.log
+*.tmp
+
+# Pacotes
+*.zip
+*.rar
+*.7z
+
+# Credenciais
 .env
+.env.*
+*.pem
+*.key
+

@@ -1,93 +1,31 @@
-# Svartalfheim · FORJA 3D
+# FORJA 3D · Svartalfheim — reconstrução primeiro (0.6 dev)
 
-Local 3D modeling and reconstruction workbench for Windows x64. FORJA brings reference preparation, mesh reconstruction, part-level editing and revision comparison into a single desktop environment. The 0.5 release uses Python, gRPC, Blender and a Three.js viewport inside WebView2.
+Pacote de código-fonte para Windows x64. **Não é um instalador já compilado nem uma reconstrução validada.** Não contém pesos, dependências dos motores ou executável pronto. O ZIP v0.4 fornecido foi inspecionado: seu motor usa o CLI do Modelado/TripoSR. Esta versão independente preserva os arquivos de referência visual em `reference/`, mas não reproduz integralmente o frontend anterior.
 
-![FORJA 3D workbench](evidencias/bancada.png)
+## Início
 
-## Getting started
+1. Extraia para `D:\Forja\src` (não apague projetos nem modelos existentes). Instale Python 3.11 x64, Git for Windows, Node.js LTS e WebView2 Runtime se estiverem ausentes.
+2. Execute `INSTALAR.cmd` para instalar a bancada e compilar `D:\Forja\dist\Forja3D\Forja3D.exe`.
+3. Execute `MOTORES.cmd`. Escolha um motor; leia os termos do código e dos pesos. SF3D/SPAR3D podem exigir conta e aceite gratuitos no Hugging Face. Dependências C++ (Visual Studio Build Tools) podem ser necessárias. Logs em `D:\Forja\engines\<motor>\install.log`.
+4. Abra `ABRIR.cmd`, crie um projeto, carregue a vista frontal e, se usar Hunyuan MV, adicione pelo menos uma vista independente. Selecione o motor. Na primeira execução permita download de pesos auxiliares; após validar, desmarque para tentar offline. Clique em Reconstruir imagem. A inferência é local, não usa créditos.
+5. Exporte GLB original. Blender e Ollama não são necessários para reconstruir ou copiar GLB.
 
-The Windows distribution is built in two formats: an NSIS installer and a portable ZIP containing the launcher and Python runtime. See the [release page](https://github.com/DevNidhogg/Svartalfheim/releases) for published binaries. The release assets must be uploaded separately; a source checkout is not the installed application.
+## Motores
 
-1. Install or extract the complete Windows distribution, then launch FORJA 3D.exe.
-2. Open **Verificar motores** and select the available Blender and Modelado installations.
-3. Create a project, import reference images and approve the masks and calibration of each independent view.
-4. Select the calibrated CPU silhouette backend or a supported Modelado backend.
-5. Inspect the mesh, select a region or part, edit geometry or material, and export a revision.
+- Stable Fast 3D: geometria e atlas UV/texturas, CPU experimental no Windows. Perfis 512/1024/2048 de textura, não de fidelidade geométrica.
+- SPAR3D: reconstrução condicionada por pontos; CPU experimental. Mesmo perfis de textura. O motor não recebe vistas independentes adicionais nesta versão.
+- Hunyuan3D-2mini: difusão de geometria, CPU float32 experimental, uma imagem. Sem textura. Perfis 25/50/70 passos e grades 256/320/384; blocos 2048.
+- Hunyuan3D-2mv: as imagens front/back/left/right são passadas ao modelo multivista, não apenas exibidas. Mesmos perfis, sem textura. Pode exceder 20 GB de RAM.
+- TripoSR original: CPU, grade 192/256/384, blocos 2048, GLB com cores por vértice. Não equivale ao Tripo AI comercial. Não é melhoria garantida frente ao Modelado.
+- Modelado existente: CLI `object`, CPU, grade 192/256/384, `--light`/`--enhance` conforme perfil. Compatibilidade das opções depende da versão instalada.
 
-Detailed instructions in Portuguese: [0.5 user guide](LEIA-ME-0.5.md).
+## Teste de inferência independente do desktop
 
-## Reconstruction and editing
-
-The CPU backend intersects calibrated orthographic silhouettes to construct a volumetric approximation. Independent masks constrain the occupied region from each direction. Blender converts the reconstructed geometry into editable assets and renders orthographic comparisons. Concavities and thin features are not reliably reconstructed by silhouettes alone.
-
-The Modelado adapter invokes an externally installed CLI. DirectML, CPU and INT8 options depend on the capabilities reported by that executable. The external engines and their model weights are not included in this source repository. A separate ComfyUI/Zero123 integration can propose novel views; those inferred views are excluded from independent-view quality metrics.
-
-Mesh editing operates on stable part identifiers. The application can separate selected faces, place a parametric accessory, apply local scale and translation, assign uniform PBR materials and lock parts. A revision retains its geometry and history. Original GLB export preserves its hierarchy and materials; conversion through legacy paths may flatten the hierarchy.
-
-![Reference and revision comparison](evidencias/comparacao.png)
-
-## Architecture
-
-```mermaid
-flowchart LR
-    UI["WebView2 / Three.js"] --> B["desktop.py · bridge"]
-    B -->|"authenticated gRPC · loopback"| S["studio/server.py"]
-    S --> P["service.py · project state / SQLite"]
-    S --> W["worker.py · job lifecycle"]
-    W --> H["hull.py · CPU silhouettes"]
-    W --> M["Modelado CLI"]
-    W --> BL["Blender subprocess"]
-    W --> O["Ollama · local critic"]
-    W --> Q["quality.py · view metrics"]
-    Q --> P
-    P --> R["GLB, renders, revisions"]
-    R --> UI
-```
-
-The desktop process starts a local gRPC service and uses a per-session authentication token. The protobuf contract in [studio/forja.proto](studio/forja.proto) defines project management, generation jobs, revision edits and chat instructions. Generation exposes an event stream for progress. External engines run in subprocesses; the workspace stores original images, masks, geometry, renders and revision state.
-
-| Component | Responsibility |
-|---|---|
-| `desktop.py`, `bootstrap.py` | Windows desktop entry point, WebView and RPC bridge |
-| `studio/server.py`, `studio/service.py` | Local RPC endpoints, persistent project state, job and revision records |
-| `studio/worker.py`, `studio/hull.py` | Job execution and calibrated silhouette reconstruction |
-| `studio/modeling.py`, `mesh.py` | Blender integration, geometry manipulation and export |
-| `studio/novel.py`, `studio/external.py` | Optional external view synthesis and engine discovery |
-| `quality.py` | Silhouette overlap, contour, extent and visible color comparison |
-| `ui/` | Local frontend, GLTF loading, selection and orbit controls |
-| `build/` | Pinned Windows runtime dependencies, hash manifest and NSIS packaging |
-
-## Resource management
-
-Heavy jobs are serialized. The worker reserves 4 GiB of available RAM and can interrupt subprocesses if memory pressure exceeds the configured boundary. Blender runs on CPU with two threads; the Ollama integration requests CPU inference and model unloading after the request. The pause operation reaches a checkpoint before stopping, and resume restarts the incomplete stage.
-
-The viewport uses a reduced geometry representation during interaction. In the recorded Chromium/SwiftShader software-rendering experiment, the source mesh had 87,362 triangles and the interaction LOD had 24,000 triangles. The recorded rotation rate was 29.95 FPS. This is a software-rendering measurement, not a benchmark of a GTX 1050 or Windows WebView2.
-
-## Semantic refinement
-
-The Ollama service is contacted locally. Vision-capable models may describe references, critique renders and propose bounded operations. Text-only models can discuss metrics and selected parts. The application validates allowed operations rather than executing model-generated code. Proposed changes can be reviewed; metric regressions or critical semantic failures can reject a candidate. These scores do not certify anatomical accuracy or artistic quality.
-
-## Building from source
-
-Windows x64, Python 3.12, NSIS 3 and WebView2 Runtime are required for the Windows build. Blender and the optional inference engines are separately installed.
+Em PowerShell aberto na pasta `src`, após instalar a bancada e motor:
 
 ```powershell
-py -3.12 -m pip install -r build/requirements-win.txt
-py -3.12 desktop.py
+.\scripts\validate.ps1 -Image 'D:\referencias\frente.png' -Engine sf3d -Online
+.\scripts\validate.ps1 -Image 'D:\referencias\frente.png' -Back 'D:\referencias\costas.png' -Engine hunyuan-mv -Profile equilibrado -Online
 ```
 
-To package the installer and portable distribution:
-
-```powershell
-py -3.12 build/package.py
-```
-
-The packaging script obtains a pinned embedded Python runtime and wheels and checks recorded hashes. The outputs are written to `dist/`. Source builds use the system font fallback; the original Windows distribution is unchanged.
-
-## Evidence and limitations
-
-[Acceptance report](evidencias/RELATORIO.md) · [Viewport benchmark](evidencias/viewport.json) · [Distribution hashes](evidencias/distribuicao.json)
-
-The supplied 0.5 evidence exercises CPU reconstruction, Blender rendering, part editing, locked-part preservation, undo/redo, authenticated gRPC and WebGL context recovery. The Windows distribution was assembled on Linux; native Windows installation, real DirectML inference, real Ollama responses and Zero123 generation were not validated in that environment. The binaries are unsigned. The result is not a general-purpose text-to-3D foundation model, automatic rigging system or production-ready retopology solution.
-
-Bundled third-party components retain their original notices. Three.js license: [ui/vendor/THREE-LICENSE](ui/vendor/THREE-LICENSE). No new license for the original application has been inferred.
+O script executa o motor real, verifica o cabeçalho e a existência de malha triangular em GLB e imprime caminho, tempo, vértices, triângulos, materiais e texturas. Isso não certifica fidelidade. O log e o modelo ficam em `D:\Forja\validation`. Remova `-Online` para testar caches offline. Não existe fallback de malha artificial. Os motores não estão validados no hardware alvo; instalações, pesos e inferência podem falhar.

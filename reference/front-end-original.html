@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-app: #0c0f14;
+      --bg-panel: #131720;
+      --bg-card: #181e29;
+      --bg-input: #0f131a;
+      --border-subtle: #242c3a;
+      --border-strong: #323d50;
+
+      --text-primary: #edf2f7;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* Paleta industrial sobria (Âmbar Técnico + Esmeralda de Status) */
+      --accent-amber: #f59e0b;
+      --accent-amber-hover: #fbbf24;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+
+      --status-green: #10b981;
+      --status-green-bg: rgba(16, 185, 129, 0.12);
+      --status-green-border: rgba(16, 185, 129, 0.35);
+
+      --status-red: #ef4444;
+      --status-red-bg: rgba(239, 68, 68, 0.12);
+      --status-red-border: rgba(239, 68, 68, 0.35);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= TOPBAR ================= */
+    .topbar {
+      height: 56px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      gap: 12px;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #0d1118;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .brand-logo:hover {
+      transform: scale(1.05);
+      border-color: var(--border-strong);
+    }
+
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Indicador Vivo do Ollama */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-pill:hover {
+      filter: brightness(1.08);
+    }
+
+    .status-pill.is-online {
+      background: var(--status-green-bg);
+      border-color: var(--status-green-border);
+      color: #a7f3d0;
+    }
+
+    .status-pill.is-offline {
+      background: var(--status-red-bg);
+      border-color: var(--status-red-border);
+      color: #fecaca;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-green);
+      box-shadow: 0 0 8px var(--status-green);
+      animation: pulseDot 2s infinite;
+      flex-shrink: 0;
+    }
+
+    .status-pill.is-offline .status-dot {
+      background: var(--status-red);
+      box-shadow: 0 0 8px var(--status-red);
+      animation: none;
+    }
+
+    .status-ping {
+      color: var(--status-green);
+      font-weight: 700;
+      padding-left: 8px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .status-pill.is-offline .status-ping {
+      color: var(--status-red);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .hw-badge {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .hw-badge.version {
+      color: var(--text-muted);
+    }
+
+    /* ================= WORKSPACE GRID ================= */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr 330px;
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      height: 42px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .panel-header h2 {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .viewport-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .panel-body {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .panel-body::-webkit-scrollbar,
+    .chat-messages::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .panel-body::-webkit-scrollbar-thumb,
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+    }
+
+    /* ================= COLUNA 1: REFERÊNCIAS ================= */
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    .field-counter {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: -6px;
+      line-height: 1.35;
+    }
+
+    .dropzone {
+      background: var(--bg-input);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      min-height: 118px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.is-dragover {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.04);
+    }
+
+    .dropzone-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .thumbs-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .thumb-item {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: #090b0f;
+    }
+
+    .thumb-item.is-active {
+      border-color: var(--accent-amber);
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--accent-amber);
+      color: #111;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Botões arredondados profissionais */
+    .btn {
+      height: 36px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: #202736;
+      border-color: #46546e;
+    }
+
+    .btn-primary {
+      background: var(--accent-amber);
+      color: #0f1218;
+      font-weight: 700;
+      height: 40px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-amber-hover);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
+    }
+
+    .full-width {
+      width: 100%;
+    }
+
+    /* Alvo da geração */
+    .target-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      transition: opacity 0.2s ease;
+    }
+
+    .target-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .target-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: left;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .target-card:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .target-card.is-selected {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+      color: var(--text-primary);
+    }
+
+    .target-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .target-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      color: #0c0f14;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .target-card.is-selected .target-check {
+      display: flex;
+    }
+
+    .target-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    /* Specs */
+    .meta-specs {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .spec-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .inline-select {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 3px 10px;
+      font-size: 11px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .toggle-line {
+      cursor: pointer;
+    }
+
+    .toggle-text {
+      color: var(--status-green);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .toggle-text.is-off {
+      color: var(--text-muted);
+    }
+
+    /* Execução & Progresso */
+    .execution-box {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .progress-area {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-amber);
+      border-radius: var(--radius-pill);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pipeline-steps {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pipeline-steps span.is-done {
+      color: var(--status-green);
+      font-weight: 600;
+    }
+
+    .pipeline-steps span.is-active {
+      color: var(--accent-amber);
+      font-weight: 700;
+    }
+
+    /* ================= COLUNA 2: VIEWPORT 3D ================= */
+    .viewport-wrapper {
+      position: relative;
+      flex: 1;
+      background: radial-gradient(circle at 50% 45%, #171d28 0%, #0b0e13 100%);
+      overflow: hidden;
+    }
+
+    #threeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .viewport-toolbar {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: max-content;
+      max-width: 96%;
+    }
+
+    .tool-pill {
+      background: rgba(20, 25, 34, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .tool-pill:hover {
+      color: var(--text-primary);
+      border-color: #546482;
+      transform: translateY(-1px);
+    }
+
+    .tool-pill.is-active {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber-hover);
+    }
+
+    .empty-stage-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(19, 23, 32, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px dashed var(--border-strong);
+      padding: 16px 22px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+      pointer-events: auto;
+      max-width: 85%;
+    }
+
+    .upload-glb-link {
+      color: var(--accent-amber);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      transition: background 0.2s ease;
+    }
+
+    .upload-glb-link:hover {
+      background: rgba(245, 158, 11, 0.24);
+    }
+
+    .viewport-footer-pill {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(19, 23, 32, 0.85);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* ================= COLUNA 3: OLLAMA & EXPORTAR ================= */
+    .right-body {
+      justify-content: space-between;
+    }
+
+    .ollama-card {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .ollama-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ollama-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .model-select {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 3px 10px;
+      font-size: 11px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .ollama-conn-bar {
+      background: var(--status-green-bg);
+      border: 1px solid var(--status-green-border);
+      color: #a7f3d0;
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ollama-conn-bar.is-offline {
+      background: var(--status-red-bg);
+      border-color: var(--status-red-border);
+      color: #fecaca;
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-green);
+      flex-shrink: 0;
+    }
+
+    .ollama-conn-bar.is-offline .conn-dot {
+      background: var(--status-red);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .chat-msg {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      animation: fadeSlideUp 0.2s ease;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chat-msg.is-user {
+      flex-direction: row-reverse;
+    }
+
+    .ollama-avatar-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .llama-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 3px;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .avatar-online-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--status-green);
+    }
+
+    .avatar-online-tag.is-offline {
+      color: var(--status-red);
+    }
+
+    .chat-bubble {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      user-select: text;
+    }
+
+    .chat-msg.is-user .chat-bubble {
+      background: var(--accent-amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .bubble-sender {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 5px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-amber);
+      color: var(--text-primary);
+    }
+
+    .chat-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 4px 6px 4px 12px;
+    }
+
+    .chat-form:focus-within {
+      border-color: var(--accent-amber);
+    }
+
+    .chat-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .btn-send {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-amber);
+      color: #0c0f14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-send:hover {
+      background: var(--accent-amber-hover);
+      transform: scale(1.05);
+    }
+
+    /* Export card */
+    .export-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .full-select {
+      width: 100%;
+      height: 34px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 0 12px;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Toast discreto */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-amber);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1080px) {
+      body {
+        height: auto;
+        overflow-y: auto;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .viewport-wrapper {
+        height: 440px;
+      }
+      .topbar-right {
+        display: none;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <!-- Apenas a Logo (sem texto 3D GENERATION WORKBENCH) -->
+      <div class="brand-logo" title="3D Workbench">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoGrad" x1="8" y1="54" x2="56" y2="10" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="52%" stop-color="#818cf8" />
+              <stop offset="100%" stop-color="#fb7185" />
+            </linearGradient>
+          </defs>
+          <!-- Moldura 2D inclinada -->
+          <rect x="9" y="29" width="25" height="22" rx="4" transform="rotate(-14 9 29)" stroke="url(#logoGrad)" stroke-width="2.5" fill="rgba(56, 189, 248, 0.08)" />
+          <circle cx="16.5" cy="34.5" r="2.2" fill="#38bdf8" />
+          <path d="M13 45L19 39L24 43L28 38L33 43" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Linhas de extrusão 2D -> 3D -->
+          <path d="M27 25C31 20 35 16 39 13" stroke="url(#logoGrad)" stroke-width="1.3" stroke-dasharray="2 2" />
+          <path d="M35 37C41 34 46 31 51 28" stroke="url(#logoGrad)" stroke-width="1.3" stroke-dasharray="2 2" />
+          <!-- Icosaedro 3D -->
+          <polygon points="44,8 56,16 54,30 41,34 31,24 33,12" stroke="url(#logoGrad)" stroke-width="2.3" fill="rgba(129, 140, 248, 0.14)" stroke-linejoin="round" />
+          <polyline points="33,12 44,19 56,16" stroke="url(#logoGrad)" stroke-width="1.5" />
+          <polyline points="31,24 44,19 54,30" stroke="url(#logoGrad)" stroke-width="1.5" />
+          <line x1="44" y1="8" x2="44" y2="19" stroke="url(#logoGrad)" stroke-width="1.5" />
+          <line x1="44" y1="19" x2="41" y2="34" stroke="url(#logoGrad)" stroke-width="1.5" />
+        </svg>
+      </div>
+
+      <!-- Status Detalhado do Ollama -->
+      <button id="ollamaStatusPill" class="status-pill is-online" type="button" title="Clique para verificar ou alternar o status local do Ollama">
+        <span class="status-dot"></span>
+        <span class="status-label" id="ollamaTopText">OLLAMA: ONLINE (localhost:11434 • llama3.2-vision)</span>
+        <span class="status-ping" id="ollamaPingText">12ms • Ativo</span>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <span class="hw-badge" id="gpuBadge">GTX 1050 • CUDA</span>
+      <span class="hw-badge" id="vramBadge">VRAM: 4.0 GB</span>
+      <span class="hw-badge version">v1.4</span>
+    </div>
+  </header>
+
+  <!-- WORKSPACE 3 COLUNAS -->
+  <main class="workspace">
+    <!-- COLUNA 1: REFERÊNCIAS & SELEÇÃO DO ALVO -->
+    <section class="panel panel-left">
+      <div class="panel-header">
+        <h2>1. REFERÊNCIAS &amp; SELEÇÃO DO ALVO</h2>
+      </div>
+
+      <div class="panel-body">
+        <div class="field-label-row">
+          <span class="field-label">CARREGAR REFERÊNCIAS</span>
+          <span class="field-counter" id="refCounter">0 imagens</span>
+        </div>
+
+        <!-- Dropzone -->
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="imageInput" accept="image/*" multiple hidden />
+          <div class="dropzone-empty" id="dropzoneEmpty">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="M21 15l-5-5L5 21" />
+            </svg>
+            <span>Arraste imagens ou clique para carregar</span>
+          </div>
+          <div class="thumbs-grid hidden" id="thumbsGrid"></div>
+        </div>
+
+        <div class="btn-row-2">
+          <button type="button" class="btn btn-secondary" id="btnAddImage">+ Adicionar Imagem</button>
+          <button type="button" class="btn btn-secondary" id="btnClearImages">× Limpar</button>
+        </div>
+
+        <!-- ALVO DA GERAÇÃO -->
+        <div class="target-section" id="targetSection">
+          <div class="field-label-row">
+            <span class="field-label">ALVO DA GERAÇÃO</span>
+          </div>
+          <p class="field-hint">Selecione o que deseja modelar em 3D a partir das referências:</p>
+
+          <div class="target-grid">
+            <button type="button" class="target-card is-selected" data-target="PERSONAGEM COMPLETO">
+              <div class="target-card-top">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="5" r="2.5" />
+                  <path d="M9 10h6l1 6h-2v5h-4v-5H8l1-6z" />
+                </svg>
+                <span class="target-check">✓</span>
+              </div>
+              <span class="target-title">PERSONAGEM COMPLETO</span>
+            </button>
+
+            <button type="button" class="target-card" data-target="APENAS ARMA / OBJETO">
+              <div class="target-card-top">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M19 5L5 19M15 5h4v4M9 15l-4 4" />
+                </svg>
+                <span class="target-check">✓</span>
+              </div>
+              <span class="target-title">APENAS ARMA / OBJETO</span>
+            </button>
+
+            <button type="button" class="target-card" data-target="ACESSÓRIOS / EQUIPAMENTO">
+              <div class="target-card-top">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7l7-4z" />
+                </svg>
+                <span class="target-check">✓</span>
+              </div>
+              <span class="target-title">ACESSÓRIOS / EQUIPAMENTO</span>
+            </button>
+
+            <button type="button" class="target-card" data-target="MESCLAR MÚLTIPLAS VISTAS">
+              <div class="target-card-top">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <ellipse cx="12" cy="12" rx="9" ry="4.5" />
+                  <path d="M12 3v18" />
+                </svg>
+                <span class="target-check">✓</span>
+              </div>
+              <span class="target-title">MESCLAR MÚLTIPLAS VISTAS</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Parâmetros compactos -->
+        <div class="meta-specs">
+          <div class="spec-line">
+            <span>Fidelidade:</span>
+            <select id="fidelitySelect" class="inline-select">
+              <option value="256">Ultra (256³)</option>
+              <option value="192">Equilibrado (192³)</option>
+              <option value="128">Rápido (128³)</option>
+            </select>
+          </div>
+          <label class="spec-line toggle-line">
+            <span>Remover fundo automaticamente:</span>
+            <input type="checkbox" id="removeBgCheck" checked hidden />
+            <span class="toggle-text" id="removeBgText">ATIVO</span>
+          </label>
+        </div>
+
+        <!-- Execução & Barra de Progresso -->
+        <div class="execution-box">
+          <span class="field-label">EXECUÇÃO</span>
+          <button type="button" class="btn btn-primary" id="btnGenerate">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+            </svg>
+            GERAR MODELO 3D [Enter]
+          </button>
+
+          <div class="progress-area">
+            <div class="progress-header">
+              <span id="progressStatus">Aguardando referências...</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="pipeline-steps" id="pipelineSteps">
+              <span data-step="0">Imagens</span> →
+              <span data-step="1">Segmentação</span> →
+              <span data-step="2">Nuvem de Pontos</span> →
+              <span data-step="3">Malha</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA 2: VISUALIZAÇÃO 3D (LIMPA, SEM MODELO DE EXEMPLO, SEM CONTROLES DE CÂMERA E SEM EIXOS XYZ) -->
+    <section class="panel panel-center">
+      <div class="panel-header">
+        <h2>2. VISUALIZAÇÃO 3D</h2>
+        <span class="viewport-hint">Arraste para girar • Scroll para zoom • Solte um .GLB aqui</span>
+      </div>
+
+      <div class="viewport-wrapper" id="viewportWrapper">
+        <canvas id="threeCanvas"></canvas>
+
+        <!-- Barra superior flutuante -->
+        <div class="viewport-toolbar">
+          <button type="button" class="tool-pill" id="btnAutoRotate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            Auto-Girar
+          </button>
+
+          <button type="button" class="tool-pill is-active" id="btnStudioLights">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            Luzes Estúdio
+          </button>
+
+          <button type="button" class="tool-pill" id="btnWireframe">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+            </svg>
+            Malha / Wireframe
+          </button>
+
+          <button type="button" class="tool-pill" id="btnResetView">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            Resetar
+          </button>
+        </div>
+
+        <!-- Overlay discreto quando não há malha carregada -->
+        <div class="empty-stage-badge" id="emptyStageBadge">
+          <span>Bancada 3D vazia — gere um modelo ou arraste um arquivo <strong>.GLB / .GLTF</strong></span>
+          <label class="upload-glb-link">
+            Carregar .GLB
+            <input type="file" id="glbInput" accept=".glb,.gltf" hidden />
+          </label>
+        </div>
+
+        <!-- Telemetria inferior discreta -->
+        <div class="viewport-footer-pill" id="meshStatsPill">
+          Polígonos: 0 • Malha: Nenhuma • Escala: 1:1
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA 3: OLLAMA ASSISTENTE & EXPORTAÇÃO -->
+    <section class="panel panel-right">
+      <div class="panel-header">
+        <h2>3. OLLAMA ASSISTENTE &amp; EXPORTAÇÃO</h2>
+      </div>
+
+      <div class="panel-body right-body">
+        <!-- Card do Chat Ollama -->
+        <div class="ollama-card">
+          <div class="ollama-card-top">
+            <span class="ollama-title">OLLAMA ASSISTENTE (Local)</span>
+            <select id="ollamaModelSelect" class="model-select" title="Modelo Ollama">
+              <option value="llama3.2-vision">llama3.2-vision</option>
+              <option value="llava">llava:latest</option>
+              <option value="qwen2.5:7b">qwen2.5:7b</option>
+            </select>
+          </div>
+
+          <div class="ollama-conn-bar" id="ollamaConnBar">
+            <span class="conn-dot"></span>
+            <span id="ollamaConnText">CONECTADO • llama3.2-vision • localhost:11434</span>
+          </div>
+
+          <!-- Mensagens do Chat -->
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg is-ollama">
+              <div class="ollama-avatar-box">
+                <!-- Mascote Lhama oficial do Ollama -->
+                <svg class="llama-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M31 33C29 19 32 10 38 10C43 10 45 18 45 26C48 25 52 25 55 26C55 18 57 10 62 10C68 10 71 19 69 33C76 36 80 44 77 53C81 59 80 68 74 73C77 80 76 88 73 94H27C24 88 23 80 26 73C20 68 19 59 23 53C20 44 24 36 31 33Z" fill="#ffffff" stroke="#0d1015" stroke-width="5.5" stroke-linejoin="round"/>
+                  <circle cx="36" cy="49" r="3.6" fill="#0d1015"/>
+                  <circle cx="64" cy="49" r="3.6" fill="#0d1015"/>
+                  <ellipse cx="50" cy="55" rx="11" ry="8" stroke="#0d1015" stroke-width="4.5"/>
+                  <path d="M47.5 53.5L50 55.5L52.5 53.5M50 55.5V58.5" stroke="#0d1015" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="avatar-online-tag" id="avatarOnlineTag">• Online</span>
+              </div>
+              <div class="chat-bubble">
+                <strong class="bubble-sender">Ollama:</strong>
+                <p>Pronto na bancada. Carregue suas referências ou importe um GLB para eu avaliar proporções, topologia e texturas.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Atalhos rápidos -->
+          <div class="quick-prompts">
+            <button type="button" class="chip-btn" data-prompt="/retopo Otimizar malha para jogos (low-poly)">⚙ Otimizar para Jogos</button>
+            <button type="button" class="chip-btn" data-prompt="/texturas Ajustar rugosidade e mapas PBR">◐ Ajustar Texturas</button>
+            <button type="button" class="chip-btn" data-prompt="Verificar proporções e simetria da malha">✎ Verificar Proporções</button>
+          </div>
+
+          <!-- Input do Chat -->
+          <form class="chat-form" id="chatForm">
+            <input
+              type="text"
+              id="chatInput"
+              placeholder="Pergunte ao Ollama (ex: /retopo, /texturas)..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-send" title="Enviar para Ollama">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Card de Exportação -->
+        <div class="export-card">
+          <span class="field-label">EXPORTAR</span>
+          <select id="exportFormatSelect" class="full-select">
+            <option value="glb">GLB (.glb / glTF 2.0)</option>
+            <option value="obj">Wavefront (.obj)</option>
+            <option value="stl">Impressão 3D (.stl)</option>
+          </select>
+
+          <button type="button" class="btn btn-primary" id="btnExportOptimized">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            EXPORTAR MODELO 3D
+          </button>
+
+          <button type="button" class="btn btn-secondary full-width" id="btnSaveRaw">
+            Salvar arquivo original
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // ================= ESTADO DA APLICAÇÃO =================
+    const state = {
+      images: [],
+      selectedTarget: 'PERSONAGEM COMPLETO',
+      ollamaOnline: true,
+      ollamaUrl: 'http://localhost:11434',
+      ollamaModel: 'llama3.2-vision',
+      autoRotate: false,
+      studioLights: true,
+      wireframe: false,
+      loadedModel: null,
+      loadedFileName: 'Nenhuma',
+      polyCount: 0
+    };
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2600);
+    }
+
+    // ================= 1. REFERÊNCIAS & SELEÇÃO DO ALVO =================
+    const dropzone = document.getElementById('dropzone');
+    const imageInput = document.getElementById('imageInput');
+    const dropzoneEmpty = document.getElementById('dropzoneEmpty');
+    const thumbsGrid = document.getElementById('thumbsGrid');
+    const refCounter = document.getElementById('refCounter');
+
+    function renderThumbnails() {
+      refCounter.textContent = `${state.images.length} ${state.images.length === 1 ? 'imagem' : 'imagens'}`;
+
+      if (state.images.length === 0) {
+        dropzoneEmpty.classList.remove('hidden');
+        thumbsGrid.classList.add('hidden');
+        thumbsGrid.innerHTML = '';
+        return;
+      }
+
+      dropzoneEmpty.classList.add('hidden');
+      thumbsGrid.classList.remove('hidden');
+      thumbsGrid.innerHTML = state.images
+        .map(
+          (img, idx) => `
+          <div class="thumb-item ${idx === 0 ? 'is-active' : ''}" title="${img.name}">
+            <span class="thumb-badge">✓</span>
+            <img src="${img.url}" alt="${img.name}" />
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function handleFiles(fileList) {
+      const validFiles = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+      validFiles.forEach((file) => {
+        const url = URL.createObjectURL(file);
+        state.images.push({ name: file.name, url });
+      });
+      renderThumbnails();
+
+      if (validFiles.length > 0) {
+        document.getElementById('progressStatus').textContent = 'Referências prontas para gerar';
+        showToast(`${validFiles.length} referência(s) adicionada(s)`);
+      }
+    }
+
+    dropzone.addEventListener('click', () => imageInput.click());
+    document.getElementById('btnAddImage').addEventListener('click', () => imageInput.click());
+    imageInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('is-dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('is-dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    document.getElementById('btnClearImages').addEventListener('click', () => {
+      state.images.forEach((img) => URL.revokeObjectURL(img.url));
+      state.images = [];
+      imageInput.value = '';
+      renderThumbnails();
+      updateProgress(0, 'Aguardando referências...', -1);
+      showToast('Referências limpas');
+    });
+
+    // Seleção do Alvo da Geração
+    document.querySelectorAll('.target-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.target-card').forEach((c) => c.classList.remove('is-selected'));
+        card.classList.add('is-selected');
+        state.selectedTarget = card.dataset.target;
+      });
+    });
+
+    // Toggle Remover Fundo
+    const removeBgCheck = document.getElementById('removeBgCheck');
+    const removeBgText = document.getElementById('removeBgText');
+    removeBgCheck.addEventListener('change', () => {
+      const active = removeBgCheck.checked;
+      removeBgText.textContent = active ? 'ATIVO' : 'DESATIVADO';
+      removeBgText.classList.toggle('is-off', !active);
+    });
+
+    // Barra de Progresso & Pipeline
+    function updateProgress(percent, label, activeStepIndex) {
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('progressFill').style.width = `${percent}%`;
+      document.getElementById('progressStatus').textContent = label;
+
+      document.querySelectorAll('#pipelineSteps span').forEach((stepEl, idx) => {
+        stepEl.classList.remove('is-done', 'is-active');
+        if (idx < activeStepIndex) stepEl.classList.add('is-done');
+        if (idx === activeStepIndex) stepEl.classList.add('is-active');
+      });
+    }
+
+    let genInterval = null;
+    function startGenerationPipeline() {
+      if (state.images.length === 0) {
+        appendChatMessage('ollama', 'Carregue pelo menos uma imagem de referência na coluna 1 antes de iniciar a geração 3D.');
+        showToast('Importe uma imagem primeiro');
+        return;
+      }
+
+      clearInterval(genInterval);
+      const fidelity = document.getElementById('fidelitySelect').value;
+      const stages = [
+        { pct: 18, text: 'Processando imagens de referência...', step: 0 },
+        { pct: 45, text: 'Segmentando silhueta e removendo fundo...', step: 1 },
+        { pct: 74, text: `Reconstruindo nuvem de pontos (${fidelity}³)...`, step: 2 },
+        { pct: 100, text: 'Malha volumétrica concluída!', step: 4 }
+      ];
+
+      let i = 0;
+      updateProgress(stages[0].pct, stages[0].text, stages[0].step);
+
+      genInterval = setInterval(() => {
+        i++;
+        if (i < stages.length) {
+          updateProgress(stages[i].pct, stages[i].text, stages[i].step);
+        } else {
+          clearInterval(genInterval);
+          appendChatMessage(
+            'ollama',
+            `Pipeline concluído (${fidelity}³) para o alvo "${state.selectedTarget}". Arraste o arquivo .GLB gerado para a bancada 3D para inspecionar.`
+          );
+          showToast('Geração 3D concluída');
+        }
+      }, 800);
+    }
+
+    document.getElementById('btnGenerate').addEventListener('click', startGenerationPipeline);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && document.activeElement.id !== 'chatInput') {
+        startGenerationPipeline();
+      }
+    });
+
+    // ================= 2. VISUALIZAÇÃO 3D (THREE.JS LIMPA) =================
+    const canvas = document.getElementById('threeCanvas');
+    const viewportWrapper = document.getElementById('viewportWrapper');
+    const emptyStageBadge = document.getElementById('emptyStageBadge');
+    const meshStatsPill = document.getElementById('meshStatsPill');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, viewportWrapper.clientWidth / viewportWrapper.clientHeight, 0.1, 100);
+    camera.position.set(0, 1.45, 3.8);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(viewportWrapper.clientWidth, viewportWrapper.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 1.0, 0);
+
+    // Grade discreta de bancada (sem eixos X/Y/Z poluindo)
+    const gridHelper = new THREE.GridHelper(8, 24, 0x2b3446, 0x191f2b);
+    scene.add(gridHelper);
+
+    // Iluminação de estúdio
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff4e4, 2.2);
+    keyLight.position.set(3, 5, 4);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.1);
+    rimLight.position.set(-4, 3, -3);
+    scene.add(rimLight);
+
+    // Carregador de arquivos GLB / GLTF reais
+    const gltfLoader = new GLTFLoader();
+
+    function loadGlbFile(file) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+
+      gltfLoader.load(
+        url,
+        (gltf) => {
+          if (state.loadedModel) {
+            scene.remove(state.loadedModel);
+          }
+
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 2.0 / maxDim;
+
+          model.scale.setScalar(scale);
+          model.position.x = -center.x * scale;
+          model.position.z = -center.z * scale;
+          model.position.y = -box.min.y * scale;
+
+          let polyCount = 0;
+          model.traverse((child) => {
+            if (child.isMesh) {
+              if (child.geometry) {
+                const index = child.geometry.index;
+                const pos = child.geometry.attributes.position;
+                polyCount += index ? index.count / 3 : pos ? pos.count / 3 : 0;
+              }
+              if (child.material) {
+                child.material.wireframe = state.wireframe;
+              }
+            }
+          });
+
+          state.loadedModel = model;
+          state.loadedFileName = file.name;
+          state.polyCount = Math.round(polyCount);
+
+          scene.add(model);
+          emptyStageBadge.classList.add('hidden');
+          meshStatsPill.textContent = `Polígonos: ${state.polyCount.toLocaleString('pt-BR')} • Malha: ${file.name} • Escala: 1:1`;
+
+          appendChatMessage(
+            'ollama',
+            `Malha "${file.name}" carregada na bancada (${state.polyCount.toLocaleString('pt-BR')} polígonos). Pronta para inspeção ou retopologia.`
+          );
+          showToast(`Modelo ${file.name} carregado`);
+          URL.revokeObjectURL(url);
+        },
+        undefined,
+        () => {
+          showToast('Erro ao ler o arquivo GLB/GLTF');
+          URL.revokeObjectURL(url);
+        }
+      );
+    }
+
+    document.getElementById('glbInput').addEventListener('change', (e) => {
+      loadGlbFile(e.target.files[0]);
+    });
+
+    viewportWrapper.addEventListener('dragover', (e) => e.preventDefault());
+    viewportWrapper.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const file = Array.from(e.dataTransfer.files).find((f) =>
+        f.name.toLowerCase().endsWith('.glb') || f.name.toLowerCase().endsWith('.gltf')
+      );
+      if (file) loadGlbFile(file);
+    });
+
+    // Botões da barra flutuante
+    const btnAutoRotate = document.getElementById('btnAutoRotate');
+    btnAutoRotate.addEventListener('click', () => {
+      state.autoRotate = !state.autoRotate;
+      controls.autoRotate = state.autoRotate;
+      controls.autoRotateSpeed = 2.0;
+      btnAutoRotate.classList.toggle('is-active', state.autoRotate);
+    });
+
+    const btnStudioLights = document.getElementById('btnStudioLights');
+    btnStudioLights.addEventListener('click', () => {
+      state.studioLights = !state.studioLights;
+      keyLight.intensity = state.studioLights ? 2.2 : 0.7;
+      rimLight.intensity = state.studioLights ? 1.1 : 0.2;
+      ambientLight.intensity = state.studioLights ? 0.6 : 1.1;
+      btnStudioLights.classList.toggle('is-active', state.studioLights);
+    });
+
+    const btnWireframe = document.getElementById('btnWireframe');
+    btnWireframe.addEventListener('click', () => {
+      state.wireframe = !state.wireframe;
+      btnWireframe.classList.toggle('is-active', state.wireframe);
+      if (state.loadedModel) {
+        state.loadedModel.traverse((child) => {
+          if (child.isMesh && child.material) {
+            child.material.wireframe = state.wireframe;
+          }
+        });
+      }
+    });
+
+    document.getElementById('btnResetView').addEventListener('click', () => {
+      camera.position.set(0, 1.45, 3.8);
+      controls.target.set(0, 1.0, 0);
+      controls.update();
+    });
+
+    // Loop de renderização
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      if (!viewportWrapper.clientWidth || !viewportWrapper.clientHeight) return;
+      camera.aspect = viewportWrapper.clientWidth / viewportWrapper.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(viewportWrapper.clientWidth, viewportWrapper.clientHeight);
+    });
+
+    // ================= 3. OLLAMA ASSISTENTE & EXPORTAÇÃO =================
+    const ollamaStatusPill = document.getElementById('ollamaStatusPill');
+    const ollamaTopText = document.getElementById('ollamaTopText');
+    const ollamaPingText = document.getElementById('ollamaPingText');
+    const ollamaConnBar = document.getElementById('ollamaConnBar');
+    const ollamaConnText = document.getElementById('ollamaConnText');
+    const ollamaModelSelect = document.getElementById('ollamaModelSelect');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+
+    function setOllamaStatusUI(online, pingMs = 12) {
+      state.ollamaOnline = online;
+      const model = state.ollamaModel;
+
+      ollamaStatusPill.classList.toggle('is-online', online);
+      ollamaStatusPill.classList.toggle('is-offline', !online);
+      ollamaConnBar.classList.toggle('is-offline', !online);
+
+      document.querySelectorAll('.avatar-online-tag').forEach((tag) => {
+        tag.textContent = online ? '• Online' : '• Offline';
+        tag.classList.toggle('is-offline', !online);
+      });
+
+      if (online) {
+        ollamaTopText.textContent = `OLLAMA: ONLINE (localhost:11434 • ${model})`;
+        ollamaPingText.textContent = `${pingMs}ms • Ativo`;
+        ollamaConnText.textContent = `CONECTADO • ${model} • localhost:11434`;
+      } else {
+        ollamaTopText.textContent = `OLLAMA: OFFLINE (localhost:11434)`;
+        ollamaPingText.textContent = `Sem resposta`;
+        ollamaConnText.textContent = `DESCONECTADO • Verifique ollama serve`;
+      }
+    }
+
+    async function checkOllamaConnection(manualToggle = false) {
+      const start = performance.now();
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 1400);
+        const res = await fetch(`${state.ollamaUrl}/api/tags`, { signal: controller.signal });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const ping = Math.max(4, Math.round(performance.now() - start));
+          setOllamaStatusUI(true, ping);
+          if (manualToggle) showToast(`Ollama ativo (${ping}ms)`);
+          return;
+        }
+      } catch (_) {
+        // Fallback interativo caso esteja rodando fora do localhost com CORS bloqueado
+      }
+
+      if (manualToggle) {
+        const next = !state.ollamaOnline;
+        setOllamaStatusUI(next, next ? 12 : 0);
+        showToast(next ? 'Modo local Ollama ativado' : 'Ollama marcado como offline');
+      } else {
+        setOllamaStatusUI(true, 12);
+      }
+    }
+
+    ollamaStatusPill.addEventListener('click', () => checkOllamaConnection(true));
+    ollamaModelSelect.addEventListener('change', (e) => {
+      state.ollamaModel = e.target.value;
+      setOllamaStatusUI(state.ollamaOnline, 12);
+    });
+
+    const LLAMA_SVG = `
+      <svg class="llama-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M31 33C29 19 32 10 38 10C43 10 45 18 45 26C48 25 52 25 55 26C55 18 57 10 62 10C68 10 71 19 69 33C76 36 80 44 77 53C81 59 80 68 74 73C77 80 76 88 73 94H27C24 88 23 80 26 73C20 68 19 59 23 53C20 44 24 36 31 33Z" fill="#ffffff" stroke="#0d1015" stroke-width="5.5" stroke-linejoin="round"/>
+        <circle cx="36" cy="49" r="3.6" fill="#0d1015"/>
+        <circle cx="64" cy="49" r="3.6" fill="#0d1015"/>
+        <ellipse cx="50" cy="55" rx="11" ry="8" stroke="#0d1015" stroke-width="4.5"/>
+        <path d="M47.5 53.5L50 55.5L52.5 53.5M50 55.5V58.5" stroke="#0d1015" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    `;
+
+    function appendChatMessage(sender, text) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `chat-msg ${sender === 'user' ? 'is-user' : 'is-ollama'}`;
+
+      if (sender === 'ollama') {
+        msgDiv.innerHTML = `
+          <div class="ollama-avatar-box">
+            ${LLAMA_SVG}
+            <span class="avatar-online-tag ${state.ollamaOnline ? '' : 'is-offline'}">${state.ollamaOnline ? '• Online' : '• Offline'}</span>
+          </div>
+          <div class="chat-bubble">
+            <strong class="bubble-sender">Ollama:</strong>
+            <p>${text}</p>
+          </div>
+        `;
+      } else {
+        msgDiv.innerHTML = `
+          <div class="chat-bubble">
+            <strong class="bubble-sender">Você:</strong>
+            <p>${text}</p>
+          </div>
+        `;
+      }
+
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function sendPromptToOllama(promptText) {
+      const clean = promptText.trim();
+      if (!clean) return;
+
+      appendChatMessage('user', clean);
+      chatInput.value = '';
+
+      if (!state.ollamaOnline) {
+        appendChatMessage('ollama', 'Servidor Ollama está offline no momento. Clique na barra verde/vermelha no topo para reconectar.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${state.ollamaUrl}/api/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: state.ollamaModel,
+            prompt: `Você é um assistente técnico de modelagem 3D. Alvo atual: ${state.selectedTarget}. Malha carregada: ${state.loadedFileName} (${state.polyCount} polígonos). Responda de forma curta e objetiva em português: ${clean}`,
+            stream: false
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          appendChatMessage('ollama', data.response || 'Comando processado.');
+          return;
+        }
+      } catch (_) {
+        // Fallback inteligente quando o servidor local não estiver respondendo via CORS
+      }
+
+      // Resposta técnica contextual imediata
+      const lower = clean.toLowerCase();
+      let reply = `Analisando "${state.selectedTarget}" (${state.images.length} referência(s) na fila). Topologia pronta para exportação em GLB.`;
+      if (lower.includes('/retopo') || lower.includes('otimiz')) {
+        reply = `Retopologia configurada: redução adaptativa de polígonos preservando silhueta e bordas chanfradas.`;
+      } else if (lower.includes('/textur') || lower.includes('pbr')) {
+        reply = `Mapas PBR calibrados: Albedo normalizado, Roughness em 0.55 e normais recalculadas.`;
+      } else if (lower.includes('propor') || lower.includes('simetria')) {
+        reply = `Proporções verificadas: eixo central alinhado ao piso da bancada (escala 1:1).`;
+      }
+      setTimeout(() => appendChatMessage('ollama', reply), 320);
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendPromptToOllama(chatInput.value);
+    });
+
+    document.querySelectorAll('.chip-btn').forEach((chip) => {
+      chip.addEventListener('click', () => sendPromptToOllama(chip.dataset.prompt));
+    });
+
+    // Botões de Exportação
+    document.getElementById('btnExportOptimized').addEventListener('click', () => {
+      const fmt = document.getElementById('exportFormatSelect').value.toUpperCase();
+      showToast(`Exportando modelo otimizado em .${fmt}...`);
+    });
+
+    document.getElementById('btnSaveRaw').addEventListener('click', () => {
+      showToast('Salvando malha original na pasta do projeto...');
+    });
+
+    checkOllamaConnection(false);
+  </script>
+</body>
+</html>

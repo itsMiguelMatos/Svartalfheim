@@ -1,0 +1,13 @@
+test_auth_and_events (test_core.Core.test_auth_and_events) ... ok
+test_engine_argv_real_cli_contract (test_core.Core.test_engine_argv_real_cli_contract) ... ok
+test_multiview_manifest_and_triposr_profile (test_core.Core.test_multiview_manifest_and_triposr_profile) ... ok
+test_real_child_process_and_cancel (test_core.Core.test_real_child_process_and_cancel) ... ok
+test_real_rpc_persistence_and_history (test_core.Core.test_real_rpc_persistence_and_history) ... ok
+test_reference_and_invalid_image (test_core.Core.test_reference_and_invalid_image) ... I1209 16:10:15.934586    1070 chttp2_transport.cc:1369] ipv4:127.0.0.1:34571: Got goaway [2] err=UNAVAILABLE:GOAWAY received; Error code: 2; Debug Text: Cancelling all calls {http2_error:2, grpc_status:14}
+ok
+test_validation (test_core.Core.test_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.631s
+
+OK

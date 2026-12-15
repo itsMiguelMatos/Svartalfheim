@@ -1,0 +1,8 @@
+Ambiente Linux do ChatGPT, 10/12/2026.
+PASS: instalação incremental sobre ZIP 0.6 + patches de memória + oficina 0.7.
+PASS: SHA256 do hunyuan_run.py adaptativo idêntico antes/depois.
+PASS: node --check do app.js integrado.
+PASS: compilação Python dos arquivos novos.
+PASS: 7 testes originais (gRPC autenticado, persistência, validação, revisão, contratos CLI, cancelamento).
+PASS: 4 testes adicionais (candidatos persistentes e por revisão, rejeição de bloqueio/revisão desatualizada, entrada inválida, conversão de imagem).
+NÃO EXECUTADO: Blender (não instalado), inferência SD/IP-Adapter, Hunyuan real, Ollama visual e execução Windows. Script VALIDAR_PRODUCAO.py incluído.
