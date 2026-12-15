@@ -1,3 +1,0 @@
-# Hardware
-
-Alvo: Windows x64, i7-7700HQ, GTX 1050 Pascal 4 GB, 20 GB RAM. A rota PyTorch usa CPU e evita BF16, CUDA e FlashAttention. Hunyuan usa float32, marching cubes CPU e blocos reduzidos; isso não garante caber na RAM. SPAR3D tem requisitos GPU oficiais superiores à GTX 1050; CPU precisa de teste. SF3D pode exigir compilação de extensões. Feche programas pesados antes de testar. Não aumente pagefile nem desative proteções automaticamente. Caches e venvs são direcionados para D: conforme variáveis reconhecidas; ferramentas do sistema e caches de terceiros podem ainda usar C:. Sem benchmark real de fidelidade/tempo neste PC.

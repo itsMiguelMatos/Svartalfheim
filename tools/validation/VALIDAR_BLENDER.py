@@ -1,7 +1,7 @@
 """Run inside Blender background mode. Uses generated fixtures, never Atos."""
 import bpy, sys, tempfile, importlib.util, json, struct
 from pathlib import Path
-p=Path(__file__).with_name('forja_workshop.py')
+p=Path(__file__).resolve().parents[2]/'backend'/'forja_workshop.py'
 spec=importlib.util.spec_from_file_location('forja_workshop_validation',p);m=importlib.util.module_from_spec(spec);sys.modules[spec.name]=m;spec.loader.exec_module(m)
 bpy.ops.wm.read_factory_settings(use_empty=True);m.register();c=bpy.context
 bpy.ops.mesh.primitive_cube_add(size=1);cube=c.object

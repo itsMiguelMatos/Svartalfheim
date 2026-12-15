@@ -7,7 +7,7 @@ if exe is None:
     if not row:raise SystemExit('Configure Blender em Motores ou passe --blender.')
     exe=Path(row[0])
 if not exe.is_file():raise SystemExit('Blender.exe não encontrado')
-sys.path.insert(0,str(root));from backend.engines import glb_info
+source=Path(__file__).resolve().parents[2];sys.path.insert(0,str(source));from backend.engines import glb_info
 from PIL import Image
 folder=root/'validation'/('production08_'+__import__('datetime').datetime.now().strftime('%Y%m%d_%H%M%S'));folder.mkdir(parents=True)
 fixture=folder/'fixture.py';fixture.write_text('''import bpy,sys
@@ -24,6 +24,6 @@ def run(name,cmd):
 base=folder/'base.glb';prefix=[exe,'-b','-t','2','--factory-startup','--disable-autoexec','--python-exit-code','1','--python'];run('fixture',prefix+[fixture,'--',base]);glb_info(base)
 ref=folder/'ref.png';Image.new('RGB',(512,512),(120,40,25)).save(ref)
 for action,extra in [('polish',{'selection':{'center':[0,0,0],'radius':1.5}}),('layers',{}),('color',{'refs':{'frente':str(ref)}}),('render',{'meta':str(folder/'camera.json')})]:
-    dest=folder/(action+('.png' if action=='render' else '.glb'));job=folder/(action+'.json');job.write_text(json.dumps({'action':action,'source':str(base),'dest':str(dest),**extra}),encoding='utf-8');run(action,prefix+[root/'backend'/'production_blender.py','--',job]);assert dest.is_file();
+    dest=folder/(action+('.png' if action=='render' else '.glb'));job=folder/(action+'.json');job.write_text(json.dumps({'action':action,'source':str(base),'dest':str(dest),**extra}),encoding='utf-8');run(action,prefix+[source/'backend'/'production_blender.py','--',job]);assert dest.is_file();
     if action!='render':print(glb_info(dest))
 print('Smoke test Blender concluído. Não valida qualidade visual, IA ou rigging. Logs:',folder)

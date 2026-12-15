@@ -1,8 +1,8 @@
 """Optional; isolated CPU environment, never touches Hunyuan."""
 import subprocess,os,sys
 from pathlib import Path
-root=Path(r'D:\Forja'); base=root/'engines'/'reference-edit';py=base/'venv'/'Scripts'/'python.exe';base.mkdir(parents=True,exist_ok=True)
-if input('Leia as licencas SD 1.5 e IP-Adapter (README). Aceita? [s/N] ').lower()!='s':sys.exit(1)
+root=Path(os.environ.get('FORJA_HOME',r'D:\Forja')); base=root/'engines'/'reference-edit';py=base/'venv'/'Scripts'/'python.exe';base.mkdir(parents=True,exist_ok=True)
+if input('Leia as licencas SD 1.5 e IP-Adapter (docs/production.md). Aceita? [s/N] ').lower()!='s':sys.exit(1)
 env=os.environ.copy()
 for k,v in [('PIP_CACHE_DIR','pip'),('HF_HOME','hf'),('TEMP','tmp'),('TMP','tmp')]:
     d=root/'cache'/v;d.mkdir(parents=True,exist_ok=True);env[k]=str(d)

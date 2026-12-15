@@ -2,7 +2,7 @@
 import unittest,tempfile,sys,base64,json,struct,hashlib,argparse
 from pathlib import Path
 from PIL import Image
-p=argparse.ArgumentParser();p.add_argument('--root',default=r'D:\Forja');args,rest=p.parse_known_args();sys.path.insert(0,str(Path(args.root).resolve()));sys.argv=[sys.argv[0],*rest]
+p=argparse.ArgumentParser();p.add_argument('--root',default=str(Path(__file__).resolve().parents[2]));args,rest=p.parse_known_args();sys.path.insert(0,str(Path(args.root).resolve()));sys.argv=[sys.argv[0],*rest]
 from backend.service import Service
 from backend import production
 from desktop import Bridge

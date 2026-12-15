@@ -42,3 +42,6 @@ node_modules/
 *.pem
 *.key
 
+
+# Generated local validation artifacts
+/validation/
