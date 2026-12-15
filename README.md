@@ -1,86 +1,93 @@
-<div align="center">
-
 <!-- FORJA_COVER_BEGIN -->
-<img src="reference/referencia-svartalfheim.webp" alt="Svartalfheim — referência visual do projeto" width="760">
+<div align="center">
+<img src="reference/referencia-svartalfheim.webp" alt="Svartalfheim — identidade visual" width="720">
+</div>
 <!-- FORJA_COVER_END -->
+
+<div align="center">
 
 # SVARTALFHEIM / FORJA 3D
 
-**Uma bancada de reconstrução 3D local para Windows.**
+**Da referência 2D à geometria que posso trabalhar no Blender.**
 
-`0.8 EXP` &nbsp;·&nbsp; `CPU-first` &nbsp;·&nbsp; `GLB / Blender`
+Windows x64 · v0.8 EXP · Inferência local · CPU-first
 
-[Download do código-fonte](https://github.com/itsMiguelMatos/Svartalfheim/archive/refs/heads/main.zip) &nbsp; / &nbsp; [Instalação](#instalação) &nbsp; / &nbsp; [Motores](#motores) &nbsp; / &nbsp; [Issues](https://github.com/itsMiguelMatos/Svartalfheim/issues)
+[Baixar código-fonte](https://github.com/itsMiguelMatos/Svartalfheim/archive/refs/heads/main.zip) &nbsp; | &nbsp; [Caso Atos](#atos--uma-imagem) &nbsp; | &nbsp; [Engenharia](#engenharia-do-forja) &nbsp; | &nbsp; [Instalação](#instalação)
 
 </div>
 
-## De onde veio o FORJA
+## Por que estou desenvolvendo o FORJA
 
-Comecei o FORJA porque queria transformar os conceitos dos meus personagens em modelos 3D sem precisar construir cada volume do zero. Meu computador não é uma estação de trabalho: tenho uma GTX 1050, aproximadamente 20 GB de RAM e um i7-7700HQ. Ainda assim, consigo trabalhar no Blender. O que me interessava era saber até onde essa máquina também poderia ir na etapa anterior, a reconstrução.
+A ideia nasceu durante a modelagem dos personagens de um projeto meu. Eu tinha referências dos conceitos e sabia o que queria terminar no Blender, mas não queria repetir toda a construção dos volumes, proporções, capa, armadura e acessórios a partir de uma malha vazia.
 
-Não precisava de uma malha em tempo real. Se o processamento levasse duas horas enquanto eu fazia outras coisas, mas me devolvesse uma geometria que economizasse trabalho manual, já faria sentido.
+Também não tenho uma estação de trabalho dedicada à IA. Meu computador precisa continuar servindo para estudar, desenvolver outros projetos e organizar arquivos. Por isso, em vez de tratar a reconstrução como um problema que precisa de uma resposta em segundos, comecei tratando memória e tempo como recursos de engenharia.
 
-Foi daí que surgiu a proposta do Svartalfheim: reunir motores de reconstrução existentes em uma aplicação desktop, gerenciar o custo de executá-los localmente e manter o resultado sob controle de quem está modelando. A intenção é chegar mais cedo à etapa em que o artista realmente precisa intervir.
+Hoje o FORJA já consegue transformar uma referência em um GLB que posso editar. Ainda não é a experiência rápida e prática que quero entregar na versão 1.0. O que me interessa agora é partir de uma base que funciona e evoluí-la com motores de IA, engenharia de software e ferramentas de modelagem que façam sentido juntas.
 
-## Atos: uma imagem, 1h58 de processamento
+## Atos / uma imagem
 
 <!-- FORJA_CASE_BEGIN -->
-<img src="reference/referencia-svartalfheim.webp" alt="Referência conceitual do projeto Svartalfheim" width="720">
+<p><em>Atos: a referência de entrada é uma única vista frontal. A demonstração fotográfica do caso será anexada a esta seção.</em></p>
 <!-- FORJA_CASE_END -->
 
-No meu primeiro teste com Atos, um personagem mecânico com armadura, capa e lança, usei **somente a imagem frontal**, apesar de ter outras referências do personagem. Deixei a reconstrução rodando por **1 hora e 58 minutos** enquanto fazia outras coisas no computador.
-
 <table>
-<tr>
-<td width="25%" align="center"><h3>01</h3>imagem de entrada</td>
-<td width="25%" align="center"><h3>01:58</h3>tempo observado</td>
-<td width="25%" align="center"><h3>434.578</h3>triângulos</td>
-<td width="25%" align="center"><h3>7,5 MB</h3>arquivo GLB</td>
-</tr>
+<tr><td align="center" width="25%"><strong>01</strong><br>referência frontal</td><td align="center" width="25%"><strong>1h 58min</strong><br>tempo relatado</td><td align="center" width="25%"><strong>434.578</strong><br>triângulos em R1</td><td align="center" width="25%"><strong>7,5 MB</strong><br>GLB em R1</td></tr>
 </table>
 
-| Registro da execução | Configuração |
-|:--|:--|
-| Motor | Hunyuan3D-2 Mini |
-| Processador | Intel Core i7-7700HQ |
-| Memória | Aproximadamente 20 GB |
-| GPU presente | NVIDIA GTX 1050, 4 GB de VRAM |
-| Inferência | CPU / FP32 |
-| Saída | GLB, sem textura generativa |
+O Atos é um personagem mecânico com armadura, lança e capa. Usei apenas a frente para reconstruí-lo; as costas e laterais não foram fornecidas ao motor. A geometria posterior, portanto, precisou ser inferida pelo próprio modelo.
 
-Os números acima são de um teste de desenvolvimento no meu computador, não de um benchmark comparativo. A GTX 1050 estava presente na máquina, mas o modelo foi executado na CPU.
+Enquanto a reconstrução rodava, fui organizar pastas e trabalhar nos meus projetos da faculdade. O tempo de espera não virou duas horas de trabalho manual ou duas horas em que precisei ficar olhando para o computador. Quando abri a malha no Blender, já tinha um ponto de partida para o personagem inteiro.
 
-O que mais me ajudou foi chegar ao Blender com a silhueta e os volumes principais já construídos. O resultado ainda precisava de trabalho nas mãos, nas placas do peitoral, nos ombros e na coluna mecânica. Mesmo assim, foi muito mais prático partir daquela malha do que começar a modelar o personagem inteiro do zero.
+A mão ainda precisava de correção, o peitoral tinha regiões amassadas e as placas não apresentavam todo o detalhamento que eu queria. Mas eu já podia concentrar o esforço nessas partes, em vez de começar pelo corpo, silhueta e volumes principais. Foi aí que percebi a utilidade real do projeto.
 
 <!-- FORJA_WORKBENCH_BEGIN -->
 <!-- FORJA_WORKBENCH_END -->
 
-## Uma referência ou quatro
-
-O aplicativo recebe PNG, JPEG e WebP. Para uma reconstrução simples, basta carregar a frente. Quando o projeto exige uma descrição espacial mais completa, a interface oferece quatro posições independentes:
+### A máquina que usei
 
 <table>
-<tr><th>Frente</th><th>Costas</th><th>Esquerda</th><th>Direita</th></tr>
-<tr><td>Silhueta principal e proporções</td><td>Volume posterior e peças ocultas</td><td>Profundidade e perfil lateral</td><td>Assimetrias e volumes do outro lado</td></tr>
+<tr><td width="50%"><strong>Intel Core i7-7700HQ</strong><br><sub>4 núcleos / 8 threads; inferência configurada para CPU</sub></td><td><strong>GeForce GTX 1050</strong><br><sub>4 GB de VRAM; não utilizada para a inferência Hunyuan deste caso</sub></td></tr>
+<tr><td><strong>19,91 GiB de RAM</strong><br><sub>Memória física total registrada no desenvolvimento</sub></td><td><strong>18.944 MB de paginação alocada</strong><br><sub>2.560 MB em C: e 16.384 MB em D: no registro de configuração do Windows</sub></td></tr>
+<tr><td><strong>6,18 GiB livres</strong><br><sub>Uma leitura de RAM durante os testes de configuração, não média da execução</sub></td><td><strong>CPU / FP32</strong><br><sub>Hunyuan3D-2 Mini; geometria sem textura generativa</sub></td></tr>
 </table>
 
-<!-- FORJA_VIEWS_BEGIN -->
-<!-- FORJA_VIEWS_END -->
+<!-- FORJA_RESOURCES_BEGIN -->
+<!-- FORJA_RESOURCES_END -->
 
-A diferença é o motor escolhido. O Hunyuan Mini utiliza apenas a frente. O adaptador Hunyuan MV envia de fato as imagens independentes ao modelo multivista e exige pelo menos duas, incluindo a frontal. As quatro vistas podem reduzir ambiguidades, mas não garantem uma reconstrução idêntica à referência. O fluxo MV ainda precisa de testes de qualidade e memória no hardware de desenvolvimento; o teste de Atos acima não foi multivista.
+A paginação foi configurada no Windows durante o desenvolvimento; o FORJA não acrescentou memória física à máquina. As leituras de RAM, CPU e disco mostradas neste estudo são instantes isolados, não um gráfico de utilização ao longo das 1h58. O tempo é meu relato da experiência, não uma promessa para outros computadores.
 
-### Da reconstrução ao Blender
+### Como reproduzir com o perfil Econômico
 
-1. Crie um projeto e carregue a imagem frontal; adicione outras vistas caso vá usar o Hunyuan MV.
-2. Escolha o motor e o perfil de reconstrução. Na primeira execução, permita o download de arquivos auxiliares se necessário.
-3. Clique em **Reconstruir imagem**. A janela acompanha o log do subprocesso e mantém a revisão gerada no projeto.
-4. Inspecione a malha na viewport, compare com as referências e exporte o GLB original.
-5. Importe o arquivo no Blender ou abra a oficina pelo próprio FORJA, se tiver configurado o Blender.
+| Campo | Escolha |
+|:--|:--|
+| Referências | Preencha apenas **Frente**; deixe as outras três vazias. |
+| Motor | Hunyuan3D-2 Mini |
+| Perfil | Econômico |
+| Difusão | 25 passos |
+| Extração | Grade 256, consultas em lotes adaptados à RAM |
+| Saída | GLB original, sem textura generativa |
+
+Crie um projeto, importe a imagem frontal, selecione o motor e o perfil, e clique em **Reconstruir imagem**. Na primeira execução, habilite o download auxiliar se necessário. Quando a revisão aparecer, examine frente, costas e laterais, compare com a imagem e exporte o GLB.
+
+**Nota de registro:** o exemplo de utilização acima ensina o Econômico. A captura histórica disponível da revisão R1 de 434.578 triângulos está etiquetada como Hunyuan Mini / Equilibrado. Não atribuo essa contagem nem o tempo relatado a um benchmark comprovado do perfil Econômico sem um log correspondente.
+
+### Acabamento no Blender
 
 <!-- FORJA_BLENDER_BEGIN -->
 <!-- FORJA_BLENDER_END -->
 
-A reconstrução e a exportação GLB original não exigem Blender nem Ollama. As outras exportações, a edição geométrica e as ferramentas de oficina dependem do Blender. No Blender é possível trabalhar sobre a malha, refazer a topologia, acertar articulações, criar UV e materiais ou preparar peças para impressão.
+Para abrir a oficina, configure o executável do Blender em Motores e selecione uma revisão. Também é possível importar o GLB diretamente no Blender. A malha gerada é a matéria-prima para o acabamento, não uma afirmação de que já exista topologia de produção, rig aprovado ou um modelo pronto para impressão.
+
+## Uma referência ou quatro
+
+A interface permite carregar de forma independente a frente, as costas, o lado esquerdo e o direito do mesmo objeto. Não é necessário preencher todas as posições.
+
+<!-- FORJA_VIEWS_BEGIN -->
+<!-- FORJA_VIEWS_END -->
+
+O Mini trabalha apenas com a frente. O Hunyuan MV recebe de duas a quatro imagens, incluindo a frontal. As referências chegam ao modelo em um manifesto com as chaves `front`, `back`, `left` e `right`. Assim, o multivista pode usar informação que não existe em uma única fotografia, em vez de depender exclusivamente da inferência de volumes ocultos.
+
+As imagens devem representar o mesmo objeto, com proporções e pose coerentes. Quatro imagens inconsistentes podem prejudicar o resultado. O Atos demonstrado nesta página foi reconstruído a partir de uma única vista; ainda estou validando a rota MV, que pode exigir mais RAM.
 
 ## Motores
 
@@ -97,45 +104,116 @@ O FORJA não é um novo modelo neural treinado do zero. O trabalho está na inte
 
 Os modelos são instalados separadamente. A presença no menu significa que há um adaptador, não que todos os pesos ou dependências estejam presentes. O Hunyuan MV pode ultrapassar 20 GB de RAM. Hunyuan Mini é o ponto de partida que consegui demonstrar em hardware modesto.
 
-## O que acontece com a memória
+## Engenharia do FORJA
 
-A escolha de CPU no Hunyuan Mini não serve para ganhar uma corrida contra uma GPU dedicada. Serve para permitir que a reconstrução aconteça quando não existe VRAM suficiente para o caminho habitual.
+O ponto de partida foi um problema de sistemas: **o conjunto de pesos, tensores e buffers de uma reconstrução pode ser maior do que a memória que posso dedicar a ela**. Não preciso manter todos esses componentes disponíveis o tempo todo, nem reconstruir um personagem em 60 quadros por segundo. Preciso calcular as etapas corretas, preservar a saída e manter a máquina utilizável.
 
-O código de [inferência](backend/hunyuan_run.py) separa o carregamento do condicionador de imagem, do modelo de difusão DiT e do VAE. Os pesos são lidos por componente com Safetensors, convertidos para FP32 e carregados sob demanda. O condicionador é liberado após a codificação; antes da extração da superfície, o modelo de difusão é liberado e o VAE é carregado. A liberação efetiva depende das referências e do alocador de memória do ambiente.
+### 01 / Memória como recurso de execução
 
-| Decisão de implementação | Por que existe |
+<p align="center"><img src="docs/media/memory-lifecycle.svg" alt="Ciclo de vida dos componentes Hunyuan Mini, limiares de memória e lotes de extração" width="100%"></p>
+
+O Hunyuan Mini tem três componentes com responsabilidades distintas: o condicionador que codifica a imagem, o DiT (Diffusion Transformer) que produz a representação latente e o VAE que decodifica essa representação em um campo de geometria. A implementação em [backend/hunyuan_run.py](backend/hunyuan_run.py) usa `LazyPart` e `StagedPipeline` para carregar os componentes sob demanda, liberar referências aos componentes que já cumpriram sua função e reaproveitar o pipeline original da Tencent.
+
+O checkpoint é lido com Safetensors por prefixos de parâmetros; o módulo é instanciado na CPU e convertido para FP32. Ao liberar um componente, o código remove sua referência e chama o coletor de lixo. Isso reduz a necessidade de manter vários modelos residentes; não significa que o alocador devolva imediatamente todos os bytes ao sistema.
+
+A política procura diminuir o pico de memória sem reduzir a qualidade escolhida pelo usuário. A extração consulta a RAM disponível uma vez antes de começar e escolhe o tamanho do lote:
+
+```python
+free = psutil.virtual_memory().available / 1024**3
+chunks = min(num_chunks, 256 if free < 3 else 512 if free < 5 else 2048)
+```
+
+Com menos RAM disponível, menos pontos são avaliados em cada lote. O número de passos de difusão e a grade permanecem os definidos pelo perfil. Isso é processamento em blocos, não decimação da malha. Lotes menores podem custar mais tempo; a equivalência numérica entre diferentes tamanhos ainda precisa ser medida.
+
+<details>
+<summary><strong>Por que diminuir o lote não é o mesmo que diminuir a resolução?</strong></summary>
+
+Uma grade volumétrica descreve as posições onde o campo é avaliado; o lote define quantas consultas são feitas de uma vez. Por exemplo, uma grade de 256 tem aproximadamente 16,8 milhões de posições cúbicas na escala conceitual de 256³, enquanto 384 tem aproximadamente 56,6 milhões. A implementação upstream pode incluir pontos de borda adicionais e estratégias hierárquicas, portanto esses valores não são a contagem real de iterações.
+
+Trocar 2.048 por 512 consultas por lote muda o tamanho de uma unidade de trabalho, não a grade do perfil. Trocar 384 por 256, por outro lado, altera a discretização espacial. São decisões diferentes. O tempo e a memória reais dependem também da atenção, dos pesos, dos buffers e do algoritmo do decodificador.
+
+</details>
+
+### 02 / Memória virtual, paginação e proteção do computador
+
+A paginação do Windows permite que páginas de memória elegíveis sejam mantidas em armazenamento quando necessário. Ela aumenta a capacidade de memória comprometida que o sistema pode sustentar, mas o armazenamento é mais lento que RAM e não substitui VRAM dedicada.
+
+No meu ambiente de desenvolvimento, o Windows tinha um pagefile de 2.560 MB em C: e outro de 16.384 MB em D:. A configuração foi manual. A consulta do arquivo de paginação mostrava capacidade alocada, não prova de que a reconstrução tenha usado todos aqueles bytes.
+
+O serviço em [backend/service.py](backend/service.py) diferencia dois problemas:
+
+| Limite | Ação no código |
 |:--|:--|
-| Execução CPU e limite de 3 threads de cálculo | Evita exigir uma GPU moderna e reduz disputa por CPU. Não é um teto rígido de utilização. |
-| Extração em blocos de 2.048, 512 ou 256 | O Hunyuan Mini ajusta o lote de consultas ao volume com base na RAM disponível antes da extração, sem reduzir automaticamente a grade escolhida. |
-| Marching cubes | Converte o campo volumétrico do modelo em uma superfície triangular que pode ser exportada. |
-| Monitoramento de RAM e memória comprometível | O serviço usa psutil e, no Windows, GlobalMemoryStatusEx. Interrompe a etapa se a reserva mínima for atingida. |
-| Um worker para as operações pesadas do aplicativo | Evita carregar vários motores simultaneamente. |
-| Ambientes Python isolados | Reduz conflito entre dependências de motores distintos. |
-| Viewport renderizada quando necessária | O Three.js não precisa redesenhar toda a cena continuamente quando ela está parada. |
+| RAM disponível antes de uma tarefa | A operação pesada não começa se houver menos de 3 GiB disponíveis. |
+| RAM física disponível durante o Hunyuan, no Windows | Interrupção se a reserva cair abaixo de 1,5 GiB. |
+| Memória comprometível disponível no Windows | Interrupção abaixo de 3 GiB, consultando GlobalMemoryStatusEx. |
+| Outros subprocessos monitorados | Interrupção abaixo de 2,5 GiB de RAM disponível. |
 
-A otimização de memória atualmente implementada no Mini busca tornar a execução viável sem diminuir silenciosamente o perfil selecionado. Ainda não medi equivalência numérica entre todos os tamanhos de bloco nem um ganho percentual de velocidade. A paginação gerenciada automaticamente em armazenamento externo, a retomada de inferência e um escalonador de recursos mais sofisticado estão entre as próximas etapas, não são recursos já entregues.
+Esses valores são limites de segurança, não uma alocação garantida nem um teto rígido de consumo do processo. A verificação é periódica, então picos ainda podem ocorrer. O objetivo é evitar continuar uma tarefa pesada quando a máquina se aproxima de uma condição crítica.
 
-### Perfis disponíveis
+A próxima evolução que quero implementar é uma camada de offload explícito para disco: escolher armazenamento interno ou externo, guardar intermediários e carregar apenas o bloco necessário. Isso exige uma política de espaço livre, integridade de arquivos, recuperação de desconexão, prioridades de I/O e checkpoints. Não é suficiente aumentar automaticamente o pagefile, e um HD externo não vira uma placa de vídeo. Ainda não existe esse gerenciador automático no FORJA 0.8.
+
+### 03 / Concorrência e responsividade
+
+A interface e a inferência não executam no mesmo fluxo de trabalho. O serviço usa um `ThreadPoolExecutor(max_workers=1)` para serializar operações pesadas e inicia os motores como subprocessos, em ambientes próprios. O PyTorch usa três threads de cálculo e uma de interop na rota Hunyuan; as variáveis OMP e MKL também são configuradas pelo adaptador.
+
+Isso deixa outros recursos disponíveis para o sistema, mas não representa uma garantia de CPU ociosa, nem um limitador de percentual para toda a árvore de processos. No caso Atos, consegui trabalhar em tarefas leves durante a reconstrução. Em máquinas com menos RAM ou armazenamento mais lento, a experiência pode ser diferente.
+
+Quando a tarefa termina, seu subprocesso encerra e o sistema operacional recupera os recursos do processo. O cancelamento também tenta encerrar sua árvore de filhos. Hoje não há retomada no meio da inferência: as revisões concluídas são preservadas, mas uma geração interrompida pode precisar começar novamente.
+
+A interface consulta CPU, RAM disponível e espaço em disco aproximadamente a cada 1,2 segundo. A viewport renderiza quando há mudanças, evitando redesenhar desnecessariamente uma cena parada. A inspeção interativa não precisa rodar o modelo neural de reconstrução novamente.
+
+### 04 / Comunicação e divisão de responsabilidades
+
+| Fronteira | Implementação | Motivo |
+|:--|:--|:--|
+| Interface / processo desktop | [Three.js e JavaScript](desktop/), [PyWebView / WebView2](desktop.py) | Câmera, comparação, importação e seleção sem uma engine de jogo ou um servidor web externo. |
+| Desktop / serviço | [gRPC e Protocol Buffers](proto/forja.proto) | RPC em loopback com token de sessão, chamadas de comando e stream de eventos. |
+| Serviço / motores | [Adaptadores](backend/engines.py), subprocessos, venv por motor | Isola dependências incompatíveis e permite selecionar modelos diferentes na mesma aplicação. |
+| Serviço / persistência | [SQLite e arquivos GLB](backend/service.py) | Configurações, projetos, referências, histórico e revisões reais; não depende de guardar a malha só em memória. |
+| Serviço / Blender | [Scripts Python](backend/production_blender.py) | Operações de geometria e exportação delegadas a uma ferramenta apropriada. |
+| Serviço / assistente | [Ollama](backend/agent.py) | Propostas estruturadas em JSON, com parâmetros validados e confirmação; não executa código arbitrário gerado pelo LLM. |
+
+O núcleo usa a interface `Call` para comandos e `Watch` para eventos. O servidor escuta apenas em 127.0.0.1 e usa um token aleatório por sessão; não foi desenhado como um serviço público de rede. Os motores escrevem logs e resultados em pastas de trabalho. Uma nova revisão só é persistida após a saída GLB passar por verificações de cabeçalho, comprimento, buffers e existência de malha triangular.
+
+O arquivo é copiado para uma revisão temporária e promovido com `os.replace`, enquanto o SQLite registra sua localização e revisão corrente. Isso preserva os arquivos anteriores; não é uma garantia de atomicidade distribuída entre banco e sistema de arquivos. A arquitetura é pensada para que uma falha de inferência não obrigue a descartar uma malha que já foi gerada.
+
+### 05 / Da imagem à superfície
+
+O motor prepara as imagens RGBA e pode remover o fundo com rembg. O condicionamento orienta a difusão; o VAE fornece o campo geométrico, e marching cubes extrai uma superfície triangular a partir desse campo. O FORJA usa a implementação upstream em vez de substituir uma reconstrução que falhou por uma forma fictícia.
 
 | Perfil | Hunyuan Mini / MV | TripoSR / Modelado | SF3D / SPAR3D |
 |:--|:--|:--|:--|
-| Econômico | 25 passos, grade 256 | Grade 192 | Textura 512 px |
-| Equilibrado | 50 passos, grade 320 | Grade 256 | Textura 1024 px |
-| Máximo | 70 passos, grade 384 | Grade 384 | Textura 2048 px |
+| Econômico | 25 passos / grade 256 | Grade 192 | Textura 512 px |
+| Equilibrado | 50 passos / grade 320 | Grade 256 | Textura 1024 px |
+| Máximo | 70 passos / grade 384 | Grade 384 | Textura 2048 px |
 
-Os perfis de textura não representam uma resolução geométrica. Um perfil maior não é garantia de uma malha melhor para todo objeto.
+Esses parâmetros não são equivalentes entre motores. Uma textura maior não aumenta a resolução geométrica. O código usa uma seed fixa na rota Hunyuan, mas resultados idênticos entre diferentes versões, dispositivos e tamanhos de lote ainda não foram comprovados.
 
-## Por que usar esta bancada?
+### 06 / Produção assistida, não apenas geração
 
-Em vez de vender créditos por geração, o FORJA utiliza os motores instalados no computador. Uma vez preparados os pesos e caches necessários, é possível tentar inferência offline. O projeto mantém revisões GLB, referências e logs no diretório local. É uma diferença de fluxo de trabalho, não uma afirmação de que a reconstrução seja sempre mais rápida ou melhor do que um serviço comercial.
+Depois de reconstruir, o usuário pode abrir revisões, trabalhar sobre uma região, importar uma peça candidata ou continuar no Blender. O modo argila ajuda a avaliar forma sem distração de cor. A oficina inclui operações de reparo, separação, UV, escala e ferramentas experimentais de rig e conectores para impressão.
 
-| Situação | Como o FORJA aborda |
+O fluxo regional usa uma seleção esférica e gera uma peça independente com Hunyuan Mini. A adaptação opcional usa Stable Diffusion 1.5 img2img e IP-Adapter para modificar a referência 2D antes de reconstruí-la. Um corte e alinhamento experimental podem inserir a candidata em nova revisão. Ainda não há fusão inteligente, segmentação semântica completa nem garantia de preservação de toda fronteira.
+
+O auto-rig visual consulta o Ollama para estimar landmarks de uma renderização frontal e gera uma armature com 17 ossos e pesos por distância no Blender. É um ponto de partida; peças rígidas, dedos, armas, capa, pivôs e animações exigem verificação manual. A projeção de cor também não equivale a gerar texturas PBR completas.
+
+[Documentação de produção](docs/production.md) · [Arquitetura](docs/development/architecture.md) · [Validação](docs/development/validation.md)
+
+## O que a versão atual resolve, e o que quero mudar
+
+O ganho que observei está no **tempo de trabalho humano**, não em alegar que a inferência CPU seja mais rápida que uma GPU moderna. Eu posso iniciar uma reconstrução, cuidar de outras tarefas e voltar para um modelo que já serve de base. Isso torna o FORJA útil para mim mesmo antes de ser uma aplicação madura.
+
+| Em vez de… | A proposta do FORJA |
 |:--|:--|
-| Tenho uma máquina modesta | Rota CPU demonstrada com Hunyuan Mini; aceito processamento mais longo. Outros motores podem exigir mais recursos. |
-| Quero trocar de motor | Escolho um adaptador na mesma bancada, com ambiente separado. |
-| Quero continuar no Blender | Recebo um GLB real, sem depender do preview de um site. |
-| Uma correção piorou o modelo | Posso selecionar uma revisão anterior, sem regenerar a base. |
-| Quero experimentar novas peças | Gero uma candidata separada, inspeciono e só então decido aplicar. |
+| Depender de uma GPU grande para o primeiro teste | Usar CPU quando possível e aceitar maior tempo de processamento. |
+| Pagar créditos por cada tentativa | Executar motores localmente, respeitando as licenças e custos de hardware. |
+| Recomeçar tudo ao testar uma alteração | Manter o GLB original e trabalhar em novas revisões. |
+| Tratar um preview como o produto final | Exportar geometria editável e continuar a produção no Blender. |
+
+Ainda estou trabalhando nas atualizações. Quero chegar a um serviço rápido e prático, não simplesmente tornar a espera aceitável. As próximas etapas envolvem medir os gargalos reais, comparar os motores sob o mesmo critério de qualidade, reduzir picos de memória, tornar o processamento interrompível e retomável, explorar offload em armazenamento externo, melhorar a reconstrução multivista e usar IA para editar regiões sem reconstruir tudo.
+
+Num computador potente, quero utilizar a folga de recursos para reduzir tempo. Num computador mais fraco, quero oferecer um caminho mais lento que não descarte detalhes automaticamente. O objetivo é que o usuário escolha entre tempo, memória e qualidade com conhecimento do custo de cada operação. Essas melhorias estão em desenvolvimento; a versão atual ainda não tem um gerenciador completo de CPU, VRAM e disco nem benchmarks comparativos.
 
 ## Instalação
 
@@ -163,31 +241,6 @@ No menu de motores, comece pela opção **3 — Hunyuan3D Mini**, após ler e ac
 `INSTALAR.cmd` também permite compilar o executável localmente. O empacotamento da versão 0.8 e a instalação limpa ainda precisam de validação completa no Windows. Para utilizar a versão em desenvolvimento, prefira a abertura pelo código-fonte indicada acima.
 
 Se já possuir um FORJA instalado, não apague os projetos, o banco SQLite, os pesos ou o runtime. Configure `FORJA_HOME` para o diretório existente.
-
-## Por dentro do projeto
-
-| Componente | Tecnologia e responsabilidade |
-|:--|:--|
-| [desktop/](desktop/) | Three.js, JavaScript e WebView2: inspeção da malha, câmera, seleção e comparação. |
-| [desktop.py](desktop.py) / [proto/](proto/) | PyWebView, gRPC e Protocol Buffers: bridge local, token de sessão e stream de eventos. |
-| [backend/service.py](backend/service.py) | Python, SQLite e psutil: projetos, revisões, validação GLB, cancelamento e monitoramento. |
-| [backend/engines.py](backend/engines.py) | Contratos de execução por motor e perfis. |
-| [backend/hunyuan_run.py](backend/hunyuan_run.py) | PyTorch, Safetensors, rembg e pipeline Hunyuan: geração de geometria. |
-| [backend/production.py](backend/production.py) | Candidatas regionais, orquestração de operações e referências. |
-| [backend/production_blender.py](backend/production_blender.py) | API Python do Blender: operações geométricas, projeção e rig experimental. |
-| [backend/agent.py](backend/agent.py) | Ollama local: propostas estruturadas, validadas antes de aplicar. |
-
-O serviço recebe a operação por RPC local, inicia o motor como subprocesso e acompanha seu log. A saída só entra no histórico depois de passar pela validação estrutural do GLB. A revisão original não precisa ser regravada para testar uma edição. A reconstrução usa os modelos de origem; o FORJA não inventa uma malha de fallback quando a inferência falha.
-
-## O que estou trabalhando agora
-
-A versão 0.8 já me permitiu reconstruir e aproveitar geometria no Blender. Estou trabalhando nas atualizações de refinamento regional, gerenciamento de recursos e separação de peças. Não considero a malha automaticamente pronta para animação ou fabricação.
-
-A reconstrução regional atual gera uma peça independente com Hunyuan Mini e permite tentar um corte e alinhamento. A projeção de cores é aproximada; o auto-rig visual usa landmarks do Ollama e pesos por distância. Ainda falta melhorar a fusão de malhas, a segmentação semântica, o rig de peças mecânicas, mãos, articulações e materiais PBR. O filtro de lapidação conservadora também pode rejeitar regiões sem vértices elegíveis.
-
-O foco da próxima etapa é poder executar trabalhos longos com menos pressão de memória, preservar qualidade e dar ao usuário mais controle de CPU, RAM e armazenamento. Quero que a ferramenta consiga aproveitar uma máquina potente sem impedir o uso de uma mais simples.
-
-[Documentação de produção](docs/production.md) · [Arquitetura](docs/development/architecture.md) · [Testes](docs/development/validation.md)
 
 ## Projetos de origem
 
